@@ -293,7 +293,7 @@ const fields: Record<ResourceKey, Field[]> = {
   ],
   partners: [
     { key: 'name', label: 'Partner name' }, { key: 'businessName', label: 'Business name' },
-    { key: 'contactEmail', label: 'Contact email', type: 'email' }, { key: 'parentPartnerId', label: 'Parent partner ID' },
+    { key: 'contactEmail', label: 'Contact email', type: 'email' }, { key: 'parentPartnerId', label: 'Parent partner (optional)' },
     { key: 'tier', label: 'Partner tier' },
     { key: 'status', label: 'Status', options: ['active', 'suspended'] },
   ],
@@ -315,6 +315,7 @@ function Workspace({ route }: { route: string }) {
   const [mobileNav, setMobileNav] = useState(false);
   const [search, setSearch] = useState('');
   const [modal, setModal] = useState<{ resource: ResourceKey; item?: any } | null>(null);
+  const [formError, setFormError] = useState('');
   const [notice, setNotice] = useState('');
   const qc = useQueryClient();
   const session = useGetControlTowerSession({ query: { queryKey: getGetControlTowerSessionQueryKey() } });
@@ -348,9 +349,10 @@ function Workspace({ route }: { route: string }) {
       roles: getListControlTowerRolesQueryKey(), invitations: getListControlTowerInvitationsQueryKey(),
     };
     void qc.invalidateQueries({ queryKey: queryKeys[resource] });
-    setModal(null); setNotice(message); window.setTimeout(() => setNotice(''), 3500);
+    setModal(null); setFormError(''); setNotice(message); window.setTimeout(() => setNotice(''), 3500);
   };
   const save = (resource: ResourceKey, values: Record<string, any>, item?: any) => {
+    setFormError('');
     const data: Record<string, any> = {};
     fields[resource].forEach(({ key }) => {
       if (item && key === 'key') return;
@@ -378,8 +380,16 @@ function Workspace({ route }: { route: string }) {
       if (item) updateModule.mutate({ id: item.id, data } as any, { onSuccess: () => onSaved('Module updated', resource) });
       else createModule.mutate({ data } as any, { onSuccess: () => onSaved('Module registered', resource) });
     } else if (resource === 'partners') {
-      if (item) updatePartner.mutate({ id: item.id, data } as any, { onSuccess: () => onSaved('Partner updated', resource) });
-      else createPartner.mutate({ data } as any, { onSuccess: () => onSaved('Partner added', resource) });
+      const onError = (error: unknown) => {
+        const apiError = error as { status?: number; data?: { error?: unknown } };
+        setFormError(
+          apiError.status && apiError.status < 500 && typeof apiError.data?.error === 'string'
+            ? apiError.data.error
+            : 'Partner could not be saved. Choose a listed parent or leave it blank for a top-level partner.',
+        );
+      };
+      if (item) updatePartner.mutate({ id: item.id, data } as any, { onSuccess: () => onSaved('Partner updated', resource), onError });
+      else createPartner.mutate({ data } as any, { onSuccess: () => onSaved('Partner added', resource), onError });
     } else if (resource === 'customers') {
       if (item) updateCustomer.mutate({ id: item.id, data } as any, { onSuccess: () => onSaved('Customer updated', resource) });
       else createCustomer.mutate({ data } as any, { onSuccess: () => onSaved('Customer added', resource) });
@@ -474,7 +484,7 @@ function Workspace({ route }: { route: string }) {
         {route === '/partners' && routeAllowed && <PartnerGovernance canManage={can('branding:manage')} />}
       </div>
     </main>
-    {modal && <RecordModal resource={modal.resource} item={modal.item} busy={busy} onClose={() => setModal(null)} onSave={(values) => save(modal.resource, values, modal.item)} />}
+    {modal && <RecordModal resource={modal.resource} item={modal.item} partners={partnersQ.data || []} error={formError} busy={busy} onClose={() => { setModal(null); setFormError(''); }} onSave={(values) => save(modal.resource, values, modal.item)} />}
   </div>;
 }
 function LogoutButton() {
@@ -588,21 +598,36 @@ function AccessPage({ roles, invitations, members, session, memberUpdating, onMe
     <div className="mt-5 px-5 py-4 rounded-xl border border-[#e3dfd4] bg-[#f1eee5] flex gap-3 text-xs text-[#6d7774]"><LockKeyhole size={15} className="shrink-0 text-[#326c5c]" />Access changes are recorded in the immutable activity timeline. System roles may have limited editable fields.</div>
   </div>;
 }
-function RecordModal({ resource, item, busy, onClose, onSave }: { resource: ResourceKey; item?: any; busy: boolean; onClose: () => void; onSave: (values: Record<string, any>) => void }) {
+function RecordModal({ resource, item, partners, error, busy, onClose, onSave }: { resource: ResourceKey; item?: any; partners: any[]; error: string; busy: boolean; onClose: () => void; onSave: (values: Record<string, any>) => void }) {
   const [values, setValues] = useState<Record<string, any>>(() => {
     const initial = { ...(item || {}) };
     ['dependencies', 'permissions', 'productIds'].forEach((key) => { if (Array.isArray(initial[key])) initial[key] = initial[key].join(', '); });
     if (resource === 'products' && !item) initial.status = 'registered';
     if (resource === 'modules' && !item) { initial.status = 'registered'; initial.dependencies = ''; initial.permissions = ''; initial.productIds = ''; }
     if ((resource === 'partners' || resource === 'customers') && !item) initial.status = 'active';
+    if (resource === 'partners' && !item) initial.parentPartnerId = '';
     return initial;
   });
-  const submit = (event: FormEvent) => { event.preventDefault(); onSave(values); };
+  const [parentSelectionError, setParentSelectionError] = useState('');
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (
+      resource === 'partners' &&
+      values.parentPartnerId &&
+      !partners.some((partner) => partner.id === values.parentPartnerId)
+    ) {
+      setParentSelectionError('Choose a parent from the list, or clear this field for a top-level partner.');
+      return;
+    }
+    setParentSelectionError('');
+    onSave(values);
+  };
   const title = item ? `Edit ${labels[resource]}` : `Add ${labels[resource]}`;
   return <div className="fixed inset-0 z-50 bg-[#192329]/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
     <form onSubmit={submit} className="w-full sm:max-w-[580px] max-h-[92dvh] overflow-y-auto bg-[#fffdf8] rounded-t-2xl sm:rounded-2xl border border-[#e3dfd4] shadow-xl rise">
       <div className="flex justify-between items-start px-6 py-5 border-b border-[#e8e4d9] sticky top-0 bg-[#fffdf8] z-10"><div><p className="eyebrow">Registry entry / {labels[resource]}</p><h2 className="font-display text-2xl mt-1">{title}</h2></div><button type="button" onClick={onClose} className="button-icon" aria-label="Close dialog" data-testid="button-close-dialog"><X size={16} /></button></div>
-      <div className="grid sm:grid-cols-2 gap-x-4 gap-y-4 p-6">{fields[resource].map((field) => <label key={field.key} className={`${field.long ? 'sm:col-span-2' : ''} block`}><span className="label-text">{field.label}</span>{field.options ? <select className="field-input" value={values[field.key] || field.options[0]} onChange={(e) => setValues({ ...values, [field.key]: e.target.value })} data-testid={`input-${resource}-${field.key}`}><option value="">Choose status</option>{field.options.map((o) => <option key={o} value={o}>{o}</option>)}</select> : field.long ? <textarea className="field-input min-h-24 resize-y" value={values[field.key] || ''} onChange={(e) => setValues({ ...values, [field.key]: e.target.value })} data-testid={`input-${resource}-${field.key}`} /> : <input required={['key', 'name', 'organizationName', 'email', 'roleKey'].includes(field.key) && !item} type={field.type || 'text'} className="field-input" value={values[field.key] || ''} onChange={(e) => setValues({ ...values, [field.key]: e.target.value })} data-testid={`input-${resource}-${field.key}`} />}</label>)}</div>
+      {error && <p className="notice-error mx-6 mt-4" role="alert" data-testid="form-error">{error}</p>}
+      <div className="grid sm:grid-cols-2 gap-x-4 gap-y-4 p-6">{fields[resource].map((field) => <label key={field.key} className={`${field.long ? 'sm:col-span-2' : ''} block`}><span className="label-text">{field.label}</span>{resource === 'partners' && field.key === 'parentPartnerId' ? <><select className="field-input" value={values.parentPartnerId || ''} onChange={(e) => { setValues({ ...values, parentPartnerId: e.target.value }); setParentSelectionError(''); }} data-testid={`input-${resource}-${field.key}`}><option value="">No parent — top-level partner</option>{partners.filter((partner) => partner.id !== item?.id).map((partner) => <option key={partner.id} value={partner.id}>{partner.name}</option>)}</select><span className="mt-1 block text-[10px] text-[#737b7e]">Leave blank for a top-level partner. Select an existing partner to create a child partner.</span>{parentSelectionError && <span className="mt-1 block text-xs text-[#9c5147]" role="alert">{parentSelectionError}</span>}</> : field.options ? <select className="field-input" value={values[field.key] || field.options[0]} onChange={(e) => setValues({ ...values, [field.key]: e.target.value })} data-testid={`input-${resource}-${field.key}`}><option value="">Choose status</option>{field.options.map((o) => <option key={o} value={o}>{o}</option>)}</select> : field.long ? <textarea className="field-input min-h-24 resize-y" value={values[field.key] || ''} onChange={(e) => setValues({ ...values, [field.key]: e.target.value })} data-testid={`input-${resource}-${field.key}`} /> : <input required={['key', 'name', 'organizationName', 'email', 'roleKey'].includes(field.key) && !item} type={field.type || 'text'} className="field-input" value={values[field.key] || ''} onChange={(e) => setValues({ ...values, [field.key]: e.target.value })} data-testid={`input-${resource}-${field.key}`} />}</label>)}</div>
        <div className="px-6 py-4 border-t border-[#e8e4d9] flex justify-end gap-3 sticky bottom-0 bg-[#fffdf8]"><button type="button" onClick={onClose} className="button-secondary" data-testid="button-cancel-record">Cancel</button><button disabled={busy} type="submit" className="button-primary disabled:opacity-50" data-testid="button-save-record">{busy ? 'Saving…' : item ? 'Save changes' : resource === 'invitations' ? 'Create invitation' : 'Create record'} <Check size={15} /></button></div>
     </form>
   </div>;
