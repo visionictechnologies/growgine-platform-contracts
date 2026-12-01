@@ -32,7 +32,7 @@ Submodules: stable key/name, parent module, dependency keys, lifecycle status, a
 
 Plan versions can select product-, module-, or submodule-level capabilities, included feature keys, user/branch/customer limits, named numeric usage limits, partner-tier allowlists, and customer-type allowlists. Versions are immutable; approval permits new grants only. Grant records pin to a specific version and include scope, source, start/expiry, lifecycle status, actor/reason, idempotency key, and versioned transition history.
 
-Remaining gaps against the master requirements include backward-compatible product release/version history, product configuration, API/event definitions per module, navigation/UI metadata, AI tool schemas, compatibility rules, product-side entitlement adapters, a background expiry worker, partner self-service, and module-specific acceptance tests. The versioned Phase 3 schema still needs reconciliation with empty draft plan/grant tables in development.
+Remaining gaps against the master requirements include backward-compatible product release/version history, product configuration, API/event definitions per module, navigation/UI metadata, AI tool schemas, compatibility rules, product-side entitlement adapters, a background expiry worker, authenticated partner acceptance testing, and module-specific acceptance tests. Partner onboarding records remain in the Control Tower and do not provision product-side tenants or access.
 
 ## Lifecycle and ownership rules
 

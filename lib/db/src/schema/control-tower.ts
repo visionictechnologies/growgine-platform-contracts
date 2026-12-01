@@ -170,6 +170,9 @@ export const controlTowerMemberships = pgTable(
     roleKey: text("role_key")
       .notNull()
       .references(() => controlTowerRoles.key, { onDelete: "restrict" }),
+    partnerId: uuid("partner_id").references(() => controlTowerPartners.id, {
+      onDelete: "restrict",
+    }),
     status: text("status").notNull().default("active"),
     ...timestamps(),
   },
@@ -179,6 +182,7 @@ export const controlTowerMemberships = pgTable(
     ),
     uniqueIndex("control_tower_memberships_email_uq").on(table.email),
     index("control_tower_memberships_role_idx").on(table.roleKey),
+    index("control_tower_memberships_partner_idx").on(table.partnerId),
   ],
 );
 
@@ -193,12 +197,16 @@ export const controlTowerInvitations = pgTable(
     status: text("status").notNull().default("pending"),
     invitedByUserId: text("invited_by_user_id").notNull(),
     invitedByEmail: text("invited_by_email").notNull(),
+    partnerId: uuid("partner_id").references(() => controlTowerPartners.id, {
+      onDelete: "restrict",
+    }),
     acceptedAt: timestamp("accepted_at", { withTimezone: true }),
     ...timestamps(),
   },
   (table) => [
     uniqueIndex("control_tower_invitations_email_uq").on(table.email),
     index("control_tower_invitations_status_idx").on(table.status),
+    index("control_tower_invitations_partner_idx").on(table.partnerId),
   ],
 );
 

@@ -19,6 +19,8 @@ export interface ControlTowerSession {
   roleKey?: string | null;
   /** @nullable */
   roleName?: string | null;
+  /** @nullable */
+  partnerId: string | null;
   permissions: string[];
 }
 
@@ -817,6 +819,7 @@ export type ControlTowerCustomerStatus = typeof ControlTowerCustomerStatus[keyof
 
 export const ControlTowerCustomerStatus = {
   active: 'active',
+  inactive: 'inactive',
   suspended: 'suspended',
 } as const;
 
@@ -842,6 +845,7 @@ export type ControlTowerCustomerInputStatus = typeof ControlTowerCustomerInputSt
 
 export const ControlTowerCustomerInputStatus = {
   active: 'active',
+  inactive: 'inactive',
   suspended: 'suspended',
 } as const;
 
@@ -878,6 +882,7 @@ export type ControlTowerCustomerUpdateStatus = typeof ControlTowerCustomerUpdate
 
 export const ControlTowerCustomerUpdateStatus = {
   active: 'active',
+  inactive: 'inactive',
   suspended: 'suspended',
 } as const;
 
@@ -907,6 +912,23 @@ export interface ControlTowerCustomerUpdate {
      */
   notes?: string | null;
   status?: ControlTowerCustomerUpdateStatus;
+}
+
+export type CustomerLifecycleActionAction = typeof CustomerLifecycleActionAction[keyof typeof CustomerLifecycleActionAction];
+
+
+export const CustomerLifecycleActionAction = {
+  suspend: 'suspend',
+  reactivate: 'reactivate',
+} as const;
+
+export interface CustomerLifecycleAction {
+  action: CustomerLifecycleActionAction;
+  /**
+     * @minLength 3
+     * @maxLength 1000
+     */
+  reason: string;
 }
 
 export interface ControlTowerRole {
@@ -972,6 +994,8 @@ export interface ControlTowerMember {
   displayName?: string | null;
   roleKey: string;
   roleName: string;
+  /** @nullable */
+  partnerId: string | null;
   status: ControlTowerMemberStatus;
   createdAt: string;
   updatedAt: string;
@@ -991,6 +1015,8 @@ export interface ControlTowerMemberUpdate {
      * @maxLength 80
      */
   roleKey?: string;
+  /** @nullable */
+  partnerId?: string | null;
   status?: ControlTowerMemberUpdateStatus;
 }
 
@@ -1008,6 +1034,8 @@ export interface ControlTowerInvitation {
   id: string;
   email: string;
   roleKey: string;
+  /** @nullable */
+  partnerId: string | null;
   status: ControlTowerInvitationStatus;
   invitedByEmail: string;
   createdAt: string;
@@ -1022,6 +1050,8 @@ export interface ControlTowerInvitationInput {
      * @maxLength 80
      */
   roleKey: string;
+  /** @nullable */
+  partnerId?: string | null;
 }
 
 export type ControlTowerInvitationUpdateStatus = typeof ControlTowerInvitationUpdateStatus[keyof typeof ControlTowerInvitationUpdateStatus];
@@ -1033,6 +1063,592 @@ export const ControlTowerInvitationUpdateStatus = {
 
 export interface ControlTowerInvitationUpdate {
   status?: ControlTowerInvitationUpdateStatus;
+}
+
+export interface PartnerBrandingPolicy {
+  allowWhiteLabel: boolean;
+  allowSubdomain: boolean;
+  /** @items.maxLength 253 */
+  allowedSubdomainSuffixes: string[];
+  allowCustomDomainRequests: boolean;
+  /** @items.pattern ^#[0-9A-Fa-f]{6}$ */
+  allowedPrimaryColors: string[];
+  /** @items.pattern ^#[0-9A-Fa-f]{6}$ */
+  allowedSecondaryColors: string[];
+}
+
+export type PartnerCatalogItemStatus = typeof PartnerCatalogItemStatus[keyof typeof PartnerCatalogItemStatus];
+
+
+export const PartnerCatalogItemStatus = {
+  active: 'active',
+  inactive: 'inactive',
+} as const;
+
+export interface PartnerCatalogItem {
+  /** @nullable */
+  id?: string | null;
+  productId: string;
+  productKey: string;
+  productName: string;
+  /** @nullable */
+  productDescription?: string | null;
+  /** @nullable */
+  moduleId?: string | null;
+  /** @nullable */
+  moduleKey?: string | null;
+  /** @nullable */
+  moduleName?: string | null;
+  /** @nullable */
+  moduleDescription?: string | null;
+  /** @nullable */
+  submoduleId?: string | null;
+  /** @nullable */
+  submoduleKey?: string | null;
+  /** @nullable */
+  submoduleName?: string | null;
+  /** @nullable */
+  submoduleDescription?: string | null;
+  dependencies: string[];
+  status: PartnerCatalogItemStatus;
+  available: boolean;
+  /** @nullable */
+  unavailableReason: string | null;
+}
+
+export type PartnerCatalogEntryInputStatus = typeof PartnerCatalogEntryInputStatus[keyof typeof PartnerCatalogEntryInputStatus];
+
+
+export const PartnerCatalogEntryInputStatus = {
+  active: 'active',
+  inactive: 'inactive',
+} as const;
+
+export interface PartnerCatalogEntryInput {
+  productId: string;
+  /** @nullable */
+  moduleId?: string | null;
+  /** @nullable */
+  submoduleId?: string | null;
+  status: PartnerCatalogEntryInputStatus;
+}
+
+export interface PartnerCatalogUpdate {
+  /** @maxItems 500 */
+  entries: PartnerCatalogEntryInput[];
+}
+
+export type ProvisioningOperationStatus = typeof ProvisioningOperationStatus[keyof typeof ProvisioningOperationStatus];
+
+
+export const ProvisioningOperationStatus = {
+  submitted: 'submitted',
+  validating: 'validating',
+  approved: 'approved',
+  provisioning: 'provisioning',
+  provisioned: 'provisioned',
+  pending_entitlement: 'pending_entitlement',
+  pending_configuration: 'pending_configuration',
+  failed: 'failed',
+  suspended: 'suspended',
+  cancelled: 'cancelled',
+  rejected: 'rejected',
+} as const;
+
+/**
+ * @nullable
+ */
+export type ProvisioningOperationSuspensionAuthority = typeof ProvisioningOperationSuspensionAuthority[keyof typeof ProvisioningOperationSuspensionAuthority] | null;
+
+
+export const ProvisioningOperationSuspensionAuthority = {
+  super_admin: 'super_admin',
+  partner: 'partner',
+} as const;
+
+export interface ProvisioningOperation {
+  id: string;
+  idempotencyKey: string;
+  /** @nullable */
+  partnerId?: string | null;
+  /** @nullable */
+  customerId?: string | null;
+  /** @nullable */
+  customerName?: string | null;
+  status: ProvisioningOperationStatus;
+  attemptCount: number;
+  transitionVersion: number;
+  /** @nullable */
+  lastError?: string | null;
+  /** @nullable */
+  suspensionAuthority?: ProvisioningOperationSuspensionAuthority;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PartnerPortalSummary {
+  partnerId: string;
+  partnerName: string;
+  totalCustomers: number;
+  activeCustomers: number;
+  inactiveCustomers: number;
+  onboardingCustomers: number;
+  suspendedCustomers: number;
+  failedProvisioning: number;
+  /** @nullable */
+  customerLimit?: number | null;
+  /** @nullable */
+  availableCapacity?: number | null;
+  brandingPolicy: PartnerBrandingPolicy;
+  recentOperations: ProvisioningOperation[];
+}
+
+export type PartnerPortalCustomerStatus = typeof PartnerPortalCustomerStatus[keyof typeof PartnerPortalCustomerStatus];
+
+
+export const PartnerPortalCustomerStatus = {
+  active: 'active',
+  inactive: 'inactive',
+  suspended: 'suspended',
+} as const;
+
+export interface PartnerPortalCustomer {
+  id: string;
+  organizationName: string;
+  /** @nullable */
+  contactName?: string | null;
+  /** @nullable */
+  contactEmail?: string | null;
+  /** @nullable */
+  partnerId?: string | null;
+  customerType: string;
+  status: PartnerPortalCustomerStatus;
+  /** @nullable */
+  onboardingStatus?: string | null;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  progressPercent: number;
+  operationallyActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PartnerPortalCustomerPage {
+  items: PartnerPortalCustomer[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export type PartnerPortalCustomerUpdateSelectionsItem = {
+  productId: string;
+  /** @nullable */
+  moduleId?: string | null;
+  /** @nullable */
+  submoduleId?: string | null;
+};
+
+export interface PartnerPortalCustomerUpdate {
+  /**
+     * @minLength 2
+     * @maxLength 160
+     */
+  organizationName?: string;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  legalName?: string | null;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  industry?: string | null;
+  /**
+     * @minLength 2
+     * @maxLength 160
+     */
+  contactName?: string;
+  contactEmail?: string;
+  /**
+     * @maxLength 40
+     * @nullable
+     */
+  contactPhone?: string | null;
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  country?: string;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  state?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  city?: string;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  businessAddress?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  customerType?: string;
+  /**
+     * @minimum 1
+     * @maximum 1000000
+     * @nullable
+     */
+  expectedUserCount?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 1000000
+     * @nullable
+     */
+  expectedBranchCount?: number | null;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  administratorName?: string | null;
+  /** @nullable */
+  administratorEmail?: string | null;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  onboardingNotes?: string | null;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  customerLogoReference?: string | null;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  brandName?: string | null;
+  /**
+     * @nullable
+     * @pattern ^#[0-9A-Fa-f]{6}$
+     */
+  primaryColor?: string | null;
+  /**
+     * @nullable
+     * @pattern ^#[0-9A-Fa-f]{6}$
+     */
+  secondaryColor?: string | null;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  faviconReference?: string | null;
+  /**
+     * @maxLength 253
+     * @nullable
+     */
+  preferredSubdomain?: string | null;
+  /**
+     * @maxLength 253
+     * @nullable
+     */
+  customDomainRequest?: string | null;
+  whiteLabelEnabled?: boolean;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  selections?: PartnerPortalCustomerUpdateSelectionsItem[];
+}
+
+export type ProvisioningInputSelectionsItem = {
+  productId: string;
+  /** @nullable */
+  moduleId?: string | null;
+  /** @nullable */
+  submoduleId?: string | null;
+};
+
+export interface ProvisioningInput {
+  /**
+     * @minLength 8
+     * @maxLength 160
+     */
+  idempotencyKey: string;
+  /**
+     * @minLength 2
+     * @maxLength 160
+     */
+  organizationName: string;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  legalName?: string | null;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  industry?: string | null;
+  /**
+     * @minLength 2
+     * @maxLength 160
+     */
+  contactName: string;
+  contactEmail: string;
+  /**
+     * @maxLength 40
+     * @nullable
+     */
+  contactPhone?: string | null;
+  /**
+     * @minLength 2
+     * @maxLength 80
+     */
+  country: string;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  state?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  city: string;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  businessAddress?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  customerType: string;
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  selections: ProvisioningInputSelectionsItem[];
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  brandName?: string | null;
+  /**
+     * @nullable
+     * @pattern ^#[0-9A-Fa-f]{6}$
+     */
+  primaryColor?: string | null;
+  /**
+     * @nullable
+     * @pattern ^#[0-9A-Fa-f]{6}$
+     */
+  secondaryColor?: string | null;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  customerLogoReference?: string | null;
+  /**
+     * @maxLength 1000
+     * @nullable
+     */
+  faviconReference?: string | null;
+  /**
+     * @maxLength 253
+     * @nullable
+     */
+  preferredSubdomain?: string | null;
+  /**
+     * @maxLength 253
+     * @nullable
+     */
+  customDomainRequest?: string | null;
+  whiteLabelEnabled: boolean;
+  /**
+     * @minimum 1
+     * @maximum 1000000
+     * @nullable
+     */
+  expectedUserCount?: number | null;
+  /**
+     * @minimum 1
+     * @maximum 1000000
+     * @nullable
+     */
+  expectedBranchCount?: number | null;
+  /**
+     * @maxLength 160
+     * @nullable
+     */
+  administratorName?: string | null;
+  /** @nullable */
+  administratorEmail?: string | null;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  onboardingNotes?: string | null;
+}
+
+export type ProvisioningTransitionAction = typeof ProvisioningTransitionAction[keyof typeof ProvisioningTransitionAction];
+
+
+export const ProvisioningTransitionAction = {
+  approve: 'approve',
+  reject: 'reject',
+  retry: 'retry',
+  cancel: 'cancel',
+  suspend: 'suspend',
+  reactivate: 'reactivate',
+} as const;
+
+export interface ProvisioningTransition {
+  action: ProvisioningTransitionAction;
+  /** @minimum 1 */
+  expectedVersion: number;
+  /**
+     * @minLength 3
+     * @maxLength 1000
+     */
+  reason: string;
+}
+
+export interface ProvisioningEvent {
+  id: string;
+  action: string;
+  /** @nullable */
+  fromStatus?: string | null;
+  toStatus: string;
+  reason: string;
+  actorEmail: string;
+  actorRoleKey: string;
+  createdAt: string;
+}
+
+export type OnboardingTaskStatus = typeof OnboardingTaskStatus[keyof typeof OnboardingTaskStatus];
+
+
+export const OnboardingTaskStatus = {
+  pending: 'pending',
+  completed: 'completed',
+  skipped: 'skipped',
+} as const;
+
+export interface OnboardingTask {
+  id: string;
+  customerId: string;
+  taskKey: string;
+  label: string;
+  status: OnboardingTaskStatus;
+  required: boolean;
+  /** @nullable */
+  completedByEmail?: string | null;
+  /** @nullable */
+  completedAt?: string | null;
+}
+
+export type OnboardingTaskUpdateStatus = typeof OnboardingTaskUpdateStatus[keyof typeof OnboardingTaskUpdateStatus];
+
+
+export const OnboardingTaskUpdateStatus = {
+  completed: 'completed',
+  pending: 'pending',
+  skipped: 'skipped',
+} as const;
+
+export interface OnboardingTaskUpdate {
+  status: OnboardingTaskUpdateStatus;
+  /**
+     * @minLength 3
+     * @maxLength 1000
+     */
+  reason: string;
+}
+
+export interface CustomerOnboardingProfile {
+  /** @nullable */
+  legalName?: string | null;
+  /** @nullable */
+  industry?: string | null;
+  /** @nullable */
+  contactPhone?: string | null;
+  /** @nullable */
+  country?: string | null;
+  /** @nullable */
+  state?: string | null;
+  /** @nullable */
+  city?: string | null;
+  /** @nullable */
+  businessAddress?: string | null;
+  /** @nullable */
+  expectedUserCount?: number | null;
+  /** @nullable */
+  expectedBranchCount?: number | null;
+  /** @nullable */
+  administratorName?: string | null;
+  /** @nullable */
+  administratorEmail?: string | null;
+  /** @nullable */
+  onboardingNotes?: string | null;
+  /** @nullable */
+  customerLogoReference?: string | null;
+  /** @nullable */
+  brandName?: string | null;
+  /** @nullable */
+  primaryColor?: string | null;
+  /** @nullable */
+  secondaryColor?: string | null;
+  /** @nullable */
+  faviconReference?: string | null;
+  /** @nullable */
+  preferredSubdomain?: string | null;
+  /** @nullable */
+  customDomainRequest?: string | null;
+  customDomainStatus: string;
+  whiteLabelEnabled: boolean;
+}
+
+export interface CustomerProductSelection {
+  id: string;
+  productId: string;
+  productName: string;
+  /** @nullable */
+  moduleId?: string | null;
+  /** @nullable */
+  moduleName?: string | null;
+  /** @nullable */
+  submoduleId?: string | null;
+  /** @nullable */
+  submoduleName?: string | null;
+  status: string;
+  isCurrent: boolean;
+  createdAt: string;
+}
+
+export interface ProvisioningDetail {
+  operation: ProvisioningOperation;
+  customer: ControlTowerCustomer | null;
+  profile: CustomerOnboardingProfile | null;
+  selections: CustomerProductSelection[];
+  events: ProvisioningEvent[];
+  tasks: OnboardingTask[];
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  progressPercent: number;
+  operationallyActive: boolean;
 }
 
 export type ListControlTowerActivityParams = {
@@ -1075,4 +1691,55 @@ export const ResolveControlTowerEntitlementsScopeType = {
   partner: 'partner',
   customer: 'customer',
 } as const;
+
+export type ListPartnerPortalCustomersParams = {
+/**
+ * @maxLength 160
+ */
+search?: string;
+status?: ListPartnerPortalCustomersStatus;
+/**
+ * @minimum 1
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+pageSize?: number;
+sortBy?: ListPartnerPortalCustomersSortBy;
+direction?: ListPartnerPortalCustomersDirection;
+};
+
+export type ListPartnerPortalCustomersStatus = typeof ListPartnerPortalCustomersStatus[keyof typeof ListPartnerPortalCustomersStatus];
+
+
+export const ListPartnerPortalCustomersStatus = {
+  active: 'active',
+  inactive: 'inactive',
+  suspended: 'suspended',
+  any: 'any',
+} as const;
+
+export type ListPartnerPortalCustomersSortBy = typeof ListPartnerPortalCustomersSortBy[keyof typeof ListPartnerPortalCustomersSortBy];
+
+
+export const ListPartnerPortalCustomersSortBy = {
+  organizationName: 'organizationName',
+  status: 'status',
+  createdAt: 'createdAt',
+} as const;
+
+export type ListPartnerPortalCustomersDirection = typeof ListPartnerPortalCustomersDirection[keyof typeof ListPartnerPortalCustomersDirection];
+
+
+export const ListPartnerPortalCustomersDirection = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
+
+export type ListControlTowerProvisioningParams = {
+partnerId?: string;
+status?: string;
+};
 

@@ -11,5 +11,6 @@ export type ControlTowerCustomerUpdateStatus = typeof ControlTowerCustomerUpdate
 
 export const ControlTowerCustomerUpdateStatus = {
   active: 'active',
+  inactive: 'inactive',
   suspended: 'suspended',
 } as const;

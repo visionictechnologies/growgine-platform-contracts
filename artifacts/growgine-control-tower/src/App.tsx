@@ -28,6 +28,8 @@ import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation } fr
 import { EntitlementsPage } from './pages/entitlements-page';
 import { PlansPage } from './pages/plans-page';
 import { SubmodulesPage } from './pages/submodules-page';
+import { PartnerGovernance } from './pages/partner-operations';
+import { PartnerAccessAssignments, PartnerCustomerDetailPage, PartnerCustomerNewPage, PartnerOperationDetailPage, PartnerPortalPage, ProvisioningPage } from './pages/partner-operations-queue';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -83,6 +85,8 @@ const navItems: NavItem[] = [
   { title: 'Submodules', href: '/submodules', icon: Layers3, group: 'Registry', permission: 'registry:read' },
   { title: 'Partners', href: '/partners', icon: Building2, group: 'Ecosystem', permission: 'partners:manage' },
   { title: 'Customers', href: '/customers', icon: Users, group: 'Ecosystem', permission: 'customers:manage' },
+  { title: 'Partner portal', href: '/partner-portal', icon: Building2, group: 'Ecosystem', permission: 'partner_portal:read' },
+  { title: 'Provisioning', href: '/provisioning', icon: ActivityIcon, group: 'Ecosystem', permission: 'provisioning:read' },
   { title: 'Plans', href: '/plans', icon: Boxes, group: 'Commercial', permission: 'plans:read' },
   { title: 'Entitlements', href: '/entitlements', icon: BadgeCheck, group: 'Commercial', permission: 'entitlements:read' },
   { title: 'Access', href: '/access', icon: ShieldCheck, group: 'Governance', permission: 'access:manage' },
@@ -96,6 +100,9 @@ const pageTitle: Record<string, string> = {
   '/partners': 'Partner network', '/customers': 'Customer records', '/access': 'Access control',
   '/activity': 'Audit activity', '/plans': 'Product plans', '/entitlements': 'Entitlements',
   '/submodules': 'Submodule catalog',
+  '/partner-portal': 'Partner operations', '/partner-portal/customers/new': 'New customer onboarding',
+  '/provisioning': 'Provisioning operations',
+  '/partner-portal/provisioning': 'Partner provisioning operation',
 };
 
 function HomePage() {
@@ -225,6 +232,11 @@ function ClerkRoutes() {
         <Route path="/entitlements"><Guard><Workspace route="/entitlements" /></Guard></Route>
         <Route path="/access"><Guard><Workspace route="/access" /></Guard></Route>
         <Route path="/activity"><Guard><Workspace route="/activity" /></Guard></Route>
+        <Route path="/partner-portal"><Guard><Workspace route="/partner-portal" /></Guard></Route>
+        <Route path="/partner-portal/customers/new"><Guard><Workspace route="/partner-portal/customers/new" /></Guard></Route>
+        <Route path="/partner-portal/customers/:id">{(params) => <Guard><Workspace route={`/partner-portal/customers/${params.id}`} /></Guard>}</Route>
+        <Route path="/partner-portal/provisioning/:id">{(params) => <Guard><Workspace route={`/partner-portal/provisioning/${params.id}`} /></Guard>}</Route>
+        <Route path="/provisioning"><Guard><Workspace route="/provisioning" /></Guard></Route>
         <Route><NotFoundPage /></Route>
       </Switch>
     </QueryClientProvider>
@@ -376,13 +388,14 @@ function Workspace({ route }: { route: string }) {
       else createRole.mutate({ data } as any, { onSuccess: () => onSaved('Role created', resource) });
     } else if (item) {
       updateInvitation.mutate({ id: item.id, data } as any, { onSuccess: () => onSaved('Invitation updated', resource) });
-    } else createInvitation.mutate({ data } as any, { onSuccess: () => onSaved('Invitation sent', resource) });
+    } else createInvitation.mutate({ data } as any, { onSuccess: () => onSaved('Invitation record created · no email was sent', resource) });
   };
 
   const pathname = route;
   const isDashboard = route === '/dashboard';
-  const title = pageTitle[route] || 'Overview';
-  const routeAllowed = !routePermissions[route] || can(routePermissions[route]);
+  const title = pageTitle[route] || (route.startsWith('/partner-portal/customers/') ? 'Customer onboarding' : route.startsWith('/partner-portal/provisioning/') ? 'Partner provisioning operation' : 'Overview');
+  const permissionForRoute = route.startsWith('/partner-portal') ? (route.endsWith('/new') ? 'partner_portal:manage' : 'partner_portal:read') : route === '/provisioning' ? 'provisioning:read' : routePermissions[route];
+  const routeAllowed = !permissionForRoute || can(permissionForRoute);
   const loading = !routeAllowed ? false : isDashboard ? overviewQ.isLoading : route === '/activity' ? activityQ.isLoading :
     route === '/products' ? productsQ.isLoading : route === '/modules' ? modulesQ.isLoading :
     route === '/partners' ? partnersQ.isLoading : route === '/customers' ? customersQ.isLoading :
@@ -451,8 +464,14 @@ function Workspace({ route }: { route: string }) {
              : route === '/plans' ? <PlansPage canManage={can('plans:manage')} canApprove={can('plans:approve')} />
                  : route === '/entitlements' ? <EntitlementsPage canManage={can('entitlements:manage')} />
                    : route === '/submodules' ? <SubmodulesPage canManage={can('registry:manage')} />
-              : route === '/access' ? <AccessPage roles={rolesQ.data || []} invitations={invitesQ.data || []} members={membersQ.data || []} session={session.data} memberUpdating={updateMember.isPending} onMemberUpdate={updateMemberRecord} onCreateRole={() => setModal({ resource: 'roles' })} onEditRole={(item: any) => setModal({ resource: 'roles', item })} onCreateInvitation={() => setModal({ resource: 'invitations' })} onRevoke={(item: any) => save('invitations', { status: 'revoked' }, item)} />
+             : route === '/partner-portal' ? <PartnerPortalPage canManage={can('partner_portal:manage')} />
+             : route === '/partner-portal/customers/new' ? <PartnerCustomerNewPage />
+             : route.startsWith('/partner-portal/customers/') ? <PartnerCustomerDetailPage id={route.split('/').pop() || ''} canManage={can('partner_portal:manage')} />
+             : route.startsWith('/partner-portal/provisioning/') ? <PartnerOperationDetailPage id={route.split('/').pop() || ''} canManage={can('partner_portal:manage')} />
+             : route === '/provisioning' ? <ProvisioningPage canManage={can('provisioning:manage')} />
+             : route === '/access' ? <><AccessPage roles={rolesQ.data || []} invitations={invitesQ.data || []} members={membersQ.data || []} session={session.data} memberUpdating={updateMember.isPending} onMemberUpdate={updateMemberRecord} onCreateRole={() => setModal({ resource: 'roles' })} onEditRole={(item: any) => setModal({ resource: 'roles', item })} onCreateInvitation={() => setModal({ resource: 'invitations' })} onRevoke={(item: any) => save('invitations', { status: 'revoked' }, item)} />{can('partners:read') && <PartnerAccessAssignments />}</>
                 : <RegistryPage route={route} rows={filteredRows} search={search} setSearch={setSearch} onCreate={(resource) => setModal({ resource })} onEdit={(resource, item) => setModal({ resource, item })} products={productsQ.data || []} modules={modulesQ.data || []} />}
+        {route === '/partners' && routeAllowed && <PartnerGovernance canManage={can('branding:manage')} />}
       </div>
     </main>
     {modal && <RecordModal resource={modal.resource} item={modal.item} busy={busy} onClose={() => setModal(null)} onSave={(values) => save(modal.resource, values, modal.item)} />}

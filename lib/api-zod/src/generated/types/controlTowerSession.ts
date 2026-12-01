@@ -16,5 +16,7 @@ export interface ControlTowerSession {
   roleKey?: string | null;
   /** @nullable */
   roleName?: string | null;
+  /** @nullable */
+  partnerId: string | null;
   permissions: string[];
 }

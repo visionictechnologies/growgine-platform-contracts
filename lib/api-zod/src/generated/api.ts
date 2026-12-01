@@ -27,6 +27,7 @@ export const GetControlTowerSessionResponse = zod.object({
   "authorized": zod.boolean(),
   "roleKey": zod.string().nullish(),
   "roleName": zod.string().nullish(),
+  "partnerId": zod.uuid().nullable(),
   "permissions": zod.array(zod.string())
 })
 
@@ -1168,7 +1169,7 @@ export const ListControlTowerCustomersResponseItem = zod.object({
   "partnerId": zod.uuid().nullish(),
   "customerType": zod.string(),
   "notes": zod.string().nullish(),
-  "status": zod.enum(['active', 'suspended']),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -1196,7 +1197,7 @@ export const CreateControlTowerCustomerBody = zod.object({
   "partnerId": zod.uuid().nullish(),
   "customerType": zod.string().min(1).max(createControlTowerCustomerBodyCustomerTypeMax).optional(),
   "notes": zod.string().max(createControlTowerCustomerBodyNotesMax).nullish(),
-  "status": zod.enum(['active', 'suspended'])
+  "status": zod.enum(['active', 'inactive', 'suspended'])
 })
 
 export const CreateControlTowerCustomerResponse = zod.object({
@@ -1207,7 +1208,7 @@ export const CreateControlTowerCustomerResponse = zod.object({
   "partnerId": zod.uuid().nullish(),
   "customerType": zod.string(),
   "notes": zod.string().nullish(),
-  "status": zod.enum(['active', 'suspended']),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -1238,7 +1239,7 @@ export const UpdateControlTowerCustomerBody = zod.object({
   "partnerId": zod.uuid().nullish(),
   "customerType": zod.string().min(1).max(updateControlTowerCustomerBodyCustomerTypeMax).optional(),
   "notes": zod.string().max(updateControlTowerCustomerBodyNotesMax).nullish(),
-  "status": zod.enum(['active', 'suspended']).optional()
+  "status": zod.enum(['active', 'inactive', 'suspended']).optional()
 })
 
 export const UpdateControlTowerCustomerResponse = zod.object({
@@ -1249,9 +1250,1221 @@ export const UpdateControlTowerCustomerResponse = zod.object({
   "partnerId": zod.uuid().nullish(),
   "customerType": zod.string(),
   "notes": zod.string().nullish(),
-  "status": zod.enum(['active', 'suspended']),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Suspend or reactivate a customer with an audit reason
+ */
+export const TransitionControlTowerCustomerLifecycleParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const transitionControlTowerCustomerLifecycleBodyReasonMin = 3;
+export const transitionControlTowerCustomerLifecycleBodyReasonMax = 1000;
+
+
+
+export const TransitionControlTowerCustomerLifecycleBody = zod.object({
+  "action": zod.enum(['suspend', 'reactivate']),
+  "reason": zod.string().min(transitionControlTowerCustomerLifecycleBodyReasonMin).max(transitionControlTowerCustomerLifecycleBodyReasonMax)
+})
+
+export const TransitionControlTowerCustomerLifecycleResponse = zod.object({
+  "id": zod.uuid(),
+  "organizationName": zod.string(),
+  "contactName": zod.string().nullish(),
+  "contactEmail": zod.email().nullish(),
+  "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get partner-scoped customer onboarding metrics
+ */
+export const getPartnerPortalSummaryResponseBrandingPolicyAllowedSubdomainSuffixesItemMax = 253;
+
+export const getPartnerPortalSummaryResponseBrandingPolicyAllowedPrimaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getPartnerPortalSummaryResponseBrandingPolicyAllowedSecondaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const GetPartnerPortalSummaryResponse = zod.object({
+  "partnerId": zod.uuid(),
+  "partnerName": zod.string(),
+  "totalCustomers": zod.int(),
+  "activeCustomers": zod.int(),
+  "inactiveCustomers": zod.int(),
+  "onboardingCustomers": zod.int(),
+  "suspendedCustomers": zod.int(),
+  "failedProvisioning": zod.int(),
+  "customerLimit": zod.int().nullish(),
+  "availableCapacity": zod.int().nullish(),
+  "brandingPolicy": zod.object({
+  "allowWhiteLabel": zod.boolean(),
+  "allowSubdomain": zod.boolean(),
+  "allowedSubdomainSuffixes": zod.array(zod.string().max(getPartnerPortalSummaryResponseBrandingPolicyAllowedSubdomainSuffixesItemMax)),
+  "allowCustomDomainRequests": zod.boolean(),
+  "allowedPrimaryColors": zod.array(zod.string().regex(getPartnerPortalSummaryResponseBrandingPolicyAllowedPrimaryColorsItemRegExp)),
+  "allowedSecondaryColors": zod.array(zod.string().regex(getPartnerPortalSummaryResponseBrandingPolicyAllowedSecondaryColorsItemRegExp))
+}),
+  "recentOperations": zod.array(zod.object({
+  "id": zod.uuid(),
+  "idempotencyKey": zod.string(),
+  "partnerId": zod.uuid().nullish(),
+  "customerId": zod.uuid().nullish(),
+  "customerName": zod.string().nullish(),
+  "status": zod.enum(['submitted', 'validating', 'approved', 'provisioning', 'provisioned', 'pending_entitlement', 'pending_configuration', 'failed', 'suspended', 'cancelled', 'rejected']),
+  "attemptCount": zod.int(),
+  "transitionVersion": zod.int(),
+  "lastError": zod.string().nullish(),
+  "suspensionAuthority": zod.union([zod.literal('super_admin'),zod.literal('partner'),zod.literal(null)]).nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary List products and modules permitted for the authenticated partner
+ */
+export const ListPartnerPortalCatalogResponseItem = zod.object({
+  "id": zod.uuid().nullish(),
+  "productId": zod.uuid(),
+  "productKey": zod.string(),
+  "productName": zod.string(),
+  "productDescription": zod.string().nullish(),
+  "moduleId": zod.uuid().nullish(),
+  "moduleKey": zod.string().nullish(),
+  "moduleName": zod.string().nullish(),
+  "moduleDescription": zod.string().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "submoduleKey": zod.string().nullish(),
+  "submoduleName": zod.string().nullish(),
+  "submoduleDescription": zod.string().nullish(),
+  "dependencies": zod.array(zod.string()),
+  "status": zod.enum(['active', 'inactive']),
+  "available": zod.boolean(),
+  "unavailableReason": zod.string().nullable()
+})
+export const ListPartnerPortalCatalogResponse = zod.array(ListPartnerPortalCatalogResponseItem)
+
+
+/**
+ * @summary Search downstream customers in the authenticated partner scope
+ */
+export const listPartnerPortalCustomersQuerySearchMax = 160;
+
+export const listPartnerPortalCustomersQueryPageDefault = 1;
+
+export const listPartnerPortalCustomersQueryPageSizeDefault = 25;
+export const listPartnerPortalCustomersQueryPageSizeMax = 100;
+
+
+
+export const ListPartnerPortalCustomersQueryParams = zod.object({
+  "search": zod.coerce.string().max(listPartnerPortalCustomersQuerySearchMax).optional(),
+  "status": zod.enum(['active', 'inactive', 'suspended', 'any']).optional(),
+  "page": zod.coerce.number().int().min(1).default(listPartnerPortalCustomersQueryPageDefault),
+  "pageSize": zod.coerce.number().int().min(1).max(listPartnerPortalCustomersQueryPageSizeMax).default(listPartnerPortalCustomersQueryPageSizeDefault),
+  "sortBy": zod.enum(['organizationName', 'status', 'createdAt']).optional(),
+  "direction": zod.enum(['asc', 'desc']).optional()
+})
+
+export const listPartnerPortalCustomersResponseItemsItemProgressPercentMin = 0;
+export const listPartnerPortalCustomersResponseItemsItemProgressPercentMax = 100;
+
+
+
+export const ListPartnerPortalCustomersResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.uuid(),
+  "organizationName": zod.string(),
+  "contactName": zod.string().nullish(),
+  "contactEmail": zod.email().nullish(),
+  "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
+  "onboardingStatus": zod.string().nullish(),
+  "progressPercent": zod.int().min(listPartnerPortalCustomersResponseItemsItemProgressPercentMin).max(listPartnerPortalCustomersResponseItemsItemProgressPercentMax),
+  "operationallyActive": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "page": zod.int(),
+  "pageSize": zod.int(),
+  "total": zod.int()
+})
+
+
+/**
+ * @summary Update scoped customer details, selections, or branding references
+ */
+export const UpdatePartnerPortalCustomerParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updatePartnerPortalCustomerBodyOrganizationNameMin = 2;
+export const updatePartnerPortalCustomerBodyOrganizationNameMax = 160;
+
+export const updatePartnerPortalCustomerBodyLegalNameMax = 200;
+
+export const updatePartnerPortalCustomerBodyIndustryMax = 120;
+
+export const updatePartnerPortalCustomerBodyContactNameMin = 2;
+export const updatePartnerPortalCustomerBodyContactNameMax = 160;
+
+export const updatePartnerPortalCustomerBodyContactPhoneMax = 40;
+
+export const updatePartnerPortalCustomerBodyCountryMin = 2;
+export const updatePartnerPortalCustomerBodyCountryMax = 80;
+
+export const updatePartnerPortalCustomerBodyStateMax = 120;
+
+export const updatePartnerPortalCustomerBodyCityMax = 120;
+
+export const updatePartnerPortalCustomerBodyBusinessAddressMax = 1000;
+
+export const updatePartnerPortalCustomerBodyCustomerTypeMax = 80;
+
+export const updatePartnerPortalCustomerBodyExpectedUserCountMax = 1000000;
+
+export const updatePartnerPortalCustomerBodyExpectedBranchCountMax = 1000000;
+
+export const updatePartnerPortalCustomerBodyAdministratorNameMax = 160;
+
+export const updatePartnerPortalCustomerBodyOnboardingNotesMax = 2000;
+
+export const updatePartnerPortalCustomerBodyCustomerLogoReferenceMax = 1000;
+
+export const updatePartnerPortalCustomerBodyBrandNameMax = 160;
+
+export const updatePartnerPortalCustomerBodyPrimaryColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updatePartnerPortalCustomerBodySecondaryColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updatePartnerPortalCustomerBodyFaviconReferenceMax = 1000;
+
+export const updatePartnerPortalCustomerBodyPreferredSubdomainMax = 253;
+
+export const updatePartnerPortalCustomerBodyCustomDomainRequestMax = 253;
+
+export const updatePartnerPortalCustomerBodySelectionsMax = 100;
+
+
+
+export const UpdatePartnerPortalCustomerBody = zod.object({
+  "organizationName": zod.string().min(updatePartnerPortalCustomerBodyOrganizationNameMin).max(updatePartnerPortalCustomerBodyOrganizationNameMax).optional(),
+  "legalName": zod.string().max(updatePartnerPortalCustomerBodyLegalNameMax).nullish(),
+  "industry": zod.string().max(updatePartnerPortalCustomerBodyIndustryMax).nullish(),
+  "contactName": zod.string().min(updatePartnerPortalCustomerBodyContactNameMin).max(updatePartnerPortalCustomerBodyContactNameMax).optional(),
+  "contactEmail": zod.email().optional(),
+  "contactPhone": zod.string().max(updatePartnerPortalCustomerBodyContactPhoneMax).nullish(),
+  "country": zod.string().min(updatePartnerPortalCustomerBodyCountryMin).max(updatePartnerPortalCustomerBodyCountryMax).optional(),
+  "state": zod.string().max(updatePartnerPortalCustomerBodyStateMax).nullish(),
+  "city": zod.string().min(1).max(updatePartnerPortalCustomerBodyCityMax).optional(),
+  "businessAddress": zod.string().max(updatePartnerPortalCustomerBodyBusinessAddressMax).nullish(),
+  "customerType": zod.string().min(1).max(updatePartnerPortalCustomerBodyCustomerTypeMax).optional(),
+  "expectedUserCount": zod.int().min(1).max(updatePartnerPortalCustomerBodyExpectedUserCountMax).nullish(),
+  "expectedBranchCount": zod.int().min(1).max(updatePartnerPortalCustomerBodyExpectedBranchCountMax).nullish(),
+  "administratorName": zod.string().max(updatePartnerPortalCustomerBodyAdministratorNameMax).nullish(),
+  "administratorEmail": zod.email().nullish(),
+  "onboardingNotes": zod.string().max(updatePartnerPortalCustomerBodyOnboardingNotesMax).nullish(),
+  "customerLogoReference": zod.string().max(updatePartnerPortalCustomerBodyCustomerLogoReferenceMax).nullish(),
+  "brandName": zod.string().max(updatePartnerPortalCustomerBodyBrandNameMax).nullish(),
+  "primaryColor": zod.string().regex(updatePartnerPortalCustomerBodyPrimaryColorRegExp).nullish(),
+  "secondaryColor": zod.string().regex(updatePartnerPortalCustomerBodySecondaryColorRegExp).nullish(),
+  "faviconReference": zod.string().max(updatePartnerPortalCustomerBodyFaviconReferenceMax).nullish(),
+  "preferredSubdomain": zod.string().max(updatePartnerPortalCustomerBodyPreferredSubdomainMax).nullish(),
+  "customDomainRequest": zod.string().max(updatePartnerPortalCustomerBodyCustomDomainRequestMax).nullish(),
+  "whiteLabelEnabled": zod.boolean().optional(),
+  "selections": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullish(),
+  "submoduleId": zod.uuid().nullish()
+})).min(1).max(updatePartnerPortalCustomerBodySelectionsMax).optional()
+})
+
+export const updatePartnerPortalCustomerResponseProgressPercentMin = 0;
+export const updatePartnerPortalCustomerResponseProgressPercentMax = 100;
+
+
+
+export const UpdatePartnerPortalCustomerResponse = zod.object({
+  "operation": zod.object({
+  "id": zod.uuid(),
+  "idempotencyKey": zod.string(),
+  "partnerId": zod.uuid().nullish(),
+  "customerId": zod.uuid().nullish(),
+  "customerName": zod.string().nullish(),
+  "status": zod.enum(['submitted', 'validating', 'approved', 'provisioning', 'provisioned', 'pending_entitlement', 'pending_configuration', 'failed', 'suspended', 'cancelled', 'rejected']),
+  "attemptCount": zod.int(),
+  "transitionVersion": zod.int(),
+  "lastError": zod.string().nullish(),
+  "suspensionAuthority": zod.union([zod.literal('super_admin'),zod.literal('partner'),zod.literal(null)]).nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "customer": zod.union([zod.object({
+  "id": zod.uuid(),
+  "organizationName": zod.string(),
+  "contactName": zod.string().nullish(),
+  "contactEmail": zod.email().nullish(),
+  "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "profile": zod.union([zod.object({
+  "legalName": zod.string().nullish(),
+  "industry": zod.string().nullish(),
+  "contactPhone": zod.string().nullish(),
+  "country": zod.string().nullish(),
+  "state": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "businessAddress": zod.string().nullish(),
+  "expectedUserCount": zod.int().nullish(),
+  "expectedBranchCount": zod.int().nullish(),
+  "administratorName": zod.string().nullish(),
+  "administratorEmail": zod.email().nullish(),
+  "onboardingNotes": zod.string().nullish(),
+  "customerLogoReference": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "primaryColor": zod.string().nullish(),
+  "secondaryColor": zod.string().nullish(),
+  "faviconReference": zod.string().nullish(),
+  "preferredSubdomain": zod.string().nullish(),
+  "customDomainRequest": zod.string().nullish(),
+  "customDomainStatus": zod.string(),
+  "whiteLabelEnabled": zod.boolean()
+}),zod.null()]),
+  "selections": zod.array(zod.object({
+  "id": zod.uuid(),
+  "productId": zod.uuid(),
+  "productName": zod.string(),
+  "moduleId": zod.uuid().nullish(),
+  "moduleName": zod.string().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "submoduleName": zod.string().nullish(),
+  "status": zod.string(),
+  "isCurrent": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.uuid(),
+  "action": zod.string(),
+  "fromStatus": zod.string().nullish(),
+  "toStatus": zod.string(),
+  "reason": zod.string(),
+  "actorEmail": zod.email(),
+  "actorRoleKey": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.uuid(),
+  "customerId": zod.uuid(),
+  "taskKey": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['pending', 'completed', 'skipped']),
+  "required": zod.boolean(),
+  "completedByEmail": zod.email().nullish(),
+  "completedAt": zod.coerce.date().nullish()
+})),
+  "progressPercent": zod.int().min(updatePartnerPortalCustomerResponseProgressPercentMin).max(updatePartnerPortalCustomerResponseProgressPercentMax),
+  "operationallyActive": zod.boolean()
+})
+
+
+/**
+ * @summary List provisioning operations for the authenticated partner
+ */
+export const ListPartnerPortalProvisioningResponseItem = zod.object({
+  "id": zod.uuid(),
+  "idempotencyKey": zod.string(),
+  "partnerId": zod.uuid().nullish(),
+  "customerId": zod.uuid().nullish(),
+  "customerName": zod.string().nullish(),
+  "status": zod.enum(['submitted', 'validating', 'approved', 'provisioning', 'provisioned', 'pending_entitlement', 'pending_configuration', 'failed', 'suspended', 'cancelled', 'rejected']),
+  "attemptCount": zod.int(),
+  "transitionVersion": zod.int(),
+  "lastError": zod.string().nullish(),
+  "suspensionAuthority": zod.union([zod.literal('super_admin'),zod.literal('partner'),zod.literal(null)]).nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListPartnerPortalProvisioningResponse = zod.array(ListPartnerPortalProvisioningResponseItem)
+
+
+/**
+ * @summary Submit an idempotent customer onboarding operation
+ */
+export const submitPartnerProvisioningBodyIdempotencyKeyMin = 8;
+export const submitPartnerProvisioningBodyIdempotencyKeyMax = 160;
+
+export const submitPartnerProvisioningBodyOrganizationNameMin = 2;
+export const submitPartnerProvisioningBodyOrganizationNameMax = 160;
+
+export const submitPartnerProvisioningBodyLegalNameMax = 200;
+
+export const submitPartnerProvisioningBodyIndustryMax = 120;
+
+export const submitPartnerProvisioningBodyContactNameMin = 2;
+export const submitPartnerProvisioningBodyContactNameMax = 160;
+
+export const submitPartnerProvisioningBodyContactPhoneMax = 40;
+
+export const submitPartnerProvisioningBodyCountryMin = 2;
+export const submitPartnerProvisioningBodyCountryMax = 80;
+
+export const submitPartnerProvisioningBodyStateMax = 120;
+
+export const submitPartnerProvisioningBodyCityMax = 120;
+
+export const submitPartnerProvisioningBodyBusinessAddressMax = 1000;
+
+export const submitPartnerProvisioningBodyCustomerTypeMax = 80;
+
+export const submitPartnerProvisioningBodySelectionsMax = 100;
+
+export const submitPartnerProvisioningBodyBrandNameMax = 160;
+
+export const submitPartnerProvisioningBodyPrimaryColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const submitPartnerProvisioningBodySecondaryColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const submitPartnerProvisioningBodyCustomerLogoReferenceMax = 1000;
+
+export const submitPartnerProvisioningBodyFaviconReferenceMax = 1000;
+
+export const submitPartnerProvisioningBodyPreferredSubdomainMax = 253;
+
+export const submitPartnerProvisioningBodyCustomDomainRequestMax = 253;
+
+export const submitPartnerProvisioningBodyExpectedUserCountMax = 1000000;
+
+export const submitPartnerProvisioningBodyExpectedBranchCountMax = 1000000;
+
+export const submitPartnerProvisioningBodyAdministratorNameMax = 160;
+
+export const submitPartnerProvisioningBodyOnboardingNotesMax = 2000;
+
+
+
+export const SubmitPartnerProvisioningBody = zod.object({
+  "idempotencyKey": zod.string().min(submitPartnerProvisioningBodyIdempotencyKeyMin).max(submitPartnerProvisioningBodyIdempotencyKeyMax),
+  "organizationName": zod.string().min(submitPartnerProvisioningBodyOrganizationNameMin).max(submitPartnerProvisioningBodyOrganizationNameMax),
+  "legalName": zod.string().max(submitPartnerProvisioningBodyLegalNameMax).nullish(),
+  "industry": zod.string().max(submitPartnerProvisioningBodyIndustryMax).nullish(),
+  "contactName": zod.string().min(submitPartnerProvisioningBodyContactNameMin).max(submitPartnerProvisioningBodyContactNameMax),
+  "contactEmail": zod.email(),
+  "contactPhone": zod.string().max(submitPartnerProvisioningBodyContactPhoneMax).nullish(),
+  "country": zod.string().min(submitPartnerProvisioningBodyCountryMin).max(submitPartnerProvisioningBodyCountryMax),
+  "state": zod.string().max(submitPartnerProvisioningBodyStateMax).nullish(),
+  "city": zod.string().min(1).max(submitPartnerProvisioningBodyCityMax),
+  "businessAddress": zod.string().max(submitPartnerProvisioningBodyBusinessAddressMax).nullish(),
+  "customerType": zod.string().min(1).max(submitPartnerProvisioningBodyCustomerTypeMax),
+  "selections": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullish(),
+  "submoduleId": zod.uuid().nullish()
+})).min(1).max(submitPartnerProvisioningBodySelectionsMax),
+  "brandName": zod.string().max(submitPartnerProvisioningBodyBrandNameMax).nullish(),
+  "primaryColor": zod.string().regex(submitPartnerProvisioningBodyPrimaryColorRegExp).nullish(),
+  "secondaryColor": zod.string().regex(submitPartnerProvisioningBodySecondaryColorRegExp).nullish(),
+  "customerLogoReference": zod.string().max(submitPartnerProvisioningBodyCustomerLogoReferenceMax).nullish(),
+  "faviconReference": zod.string().max(submitPartnerProvisioningBodyFaviconReferenceMax).nullish(),
+  "preferredSubdomain": zod.string().max(submitPartnerProvisioningBodyPreferredSubdomainMax).nullish(),
+  "customDomainRequest": zod.string().max(submitPartnerProvisioningBodyCustomDomainRequestMax).nullish(),
+  "whiteLabelEnabled": zod.boolean(),
+  "expectedUserCount": zod.int().min(1).max(submitPartnerProvisioningBodyExpectedUserCountMax).nullish(),
+  "expectedBranchCount": zod.int().min(1).max(submitPartnerProvisioningBodyExpectedBranchCountMax).nullish(),
+  "administratorName": zod.string().max(submitPartnerProvisioningBodyAdministratorNameMax).nullish(),
+  "administratorEmail": zod.email().nullish(),
+  "onboardingNotes": zod.string().max(submitPartnerProvisioningBodyOnboardingNotesMax).nullish()
+})
+
+export const submitPartnerProvisioningResponseProgressPercentMin = 0;
+export const submitPartnerProvisioningResponseProgressPercentMax = 100;
+
+
+
+export const SubmitPartnerProvisioningResponse = zod.object({
+  "operation": zod.object({
+  "id": zod.uuid(),
+  "idempotencyKey": zod.string(),
+  "partnerId": zod.uuid().nullish(),
+  "customerId": zod.uuid().nullish(),
+  "customerName": zod.string().nullish(),
+  "status": zod.enum(['submitted', 'validating', 'approved', 'provisioning', 'provisioned', 'pending_entitlement', 'pending_configuration', 'failed', 'suspended', 'cancelled', 'rejected']),
+  "attemptCount": zod.int(),
+  "transitionVersion": zod.int(),
+  "lastError": zod.string().nullish(),
+  "suspensionAuthority": zod.union([zod.literal('super_admin'),zod.literal('partner'),zod.literal(null)]).nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "customer": zod.union([zod.object({
+  "id": zod.uuid(),
+  "organizationName": zod.string(),
+  "contactName": zod.string().nullish(),
+  "contactEmail": zod.email().nullish(),
+  "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "profile": zod.union([zod.object({
+  "legalName": zod.string().nullish(),
+  "industry": zod.string().nullish(),
+  "contactPhone": zod.string().nullish(),
+  "country": zod.string().nullish(),
+  "state": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "businessAddress": zod.string().nullish(),
+  "expectedUserCount": zod.int().nullish(),
+  "expectedBranchCount": zod.int().nullish(),
+  "administratorName": zod.string().nullish(),
+  "administratorEmail": zod.email().nullish(),
+  "onboardingNotes": zod.string().nullish(),
+  "customerLogoReference": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "primaryColor": zod.string().nullish(),
+  "secondaryColor": zod.string().nullish(),
+  "faviconReference": zod.string().nullish(),
+  "preferredSubdomain": zod.string().nullish(),
+  "customDomainRequest": zod.string().nullish(),
+  "customDomainStatus": zod.string(),
+  "whiteLabelEnabled": zod.boolean()
+}),zod.null()]),
+  "selections": zod.array(zod.object({
+  "id": zod.uuid(),
+  "productId": zod.uuid(),
+  "productName": zod.string(),
+  "moduleId": zod.uuid().nullish(),
+  "moduleName": zod.string().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "submoduleName": zod.string().nullish(),
+  "status": zod.string(),
+  "isCurrent": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.uuid(),
+  "action": zod.string(),
+  "fromStatus": zod.string().nullish(),
+  "toStatus": zod.string(),
+  "reason": zod.string(),
+  "actorEmail": zod.email(),
+  "actorRoleKey": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.uuid(),
+  "customerId": zod.uuid(),
+  "taskKey": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['pending', 'completed', 'skipped']),
+  "required": zod.boolean(),
+  "completedByEmail": zod.email().nullish(),
+  "completedAt": zod.coerce.date().nullish()
+})),
+  "progressPercent": zod.int().min(submitPartnerProvisioningResponseProgressPercentMin).max(submitPartnerProvisioningResponseProgressPercentMax),
+  "operationallyActive": zod.boolean()
+})
+
+
+/**
+ * @summary Read a scoped provisioning operation and its history
+ */
+export const GetPartnerPortalProvisioningParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const getPartnerPortalProvisioningResponseProgressPercentMin = 0;
+export const getPartnerPortalProvisioningResponseProgressPercentMax = 100;
+
+
+
+export const GetPartnerPortalProvisioningResponse = zod.object({
+  "operation": zod.object({
+  "id": zod.uuid(),
+  "idempotencyKey": zod.string(),
+  "partnerId": zod.uuid().nullish(),
+  "customerId": zod.uuid().nullish(),
+  "customerName": zod.string().nullish(),
+  "status": zod.enum(['submitted', 'validating', 'approved', 'provisioning', 'provisioned', 'pending_entitlement', 'pending_configuration', 'failed', 'suspended', 'cancelled', 'rejected']),
+  "attemptCount": zod.int(),
+  "transitionVersion": zod.int(),
+  "lastError": zod.string().nullish(),
+  "suspensionAuthority": zod.union([zod.literal('super_admin'),zod.literal('partner'),zod.literal(null)]).nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "customer": zod.union([zod.object({
+  "id": zod.uuid(),
+  "organizationName": zod.string(),
+  "contactName": zod.string().nullish(),
+  "contactEmail": zod.email().nullish(),
+  "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "profile": zod.union([zod.object({
+  "legalName": zod.string().nullish(),
+  "industry": zod.string().nullish(),
+  "contactPhone": zod.string().nullish(),
+  "country": zod.string().nullish(),
+  "state": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "businessAddress": zod.string().nullish(),
+  "expectedUserCount": zod.int().nullish(),
+  "expectedBranchCount": zod.int().nullish(),
+  "administratorName": zod.string().nullish(),
+  "administratorEmail": zod.email().nullish(),
+  "onboardingNotes": zod.string().nullish(),
+  "customerLogoReference": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "primaryColor": zod.string().nullish(),
+  "secondaryColor": zod.string().nullish(),
+  "faviconReference": zod.string().nullish(),
+  "preferredSubdomain": zod.string().nullish(),
+  "customDomainRequest": zod.string().nullish(),
+  "customDomainStatus": zod.string(),
+  "whiteLabelEnabled": zod.boolean()
+}),zod.null()]),
+  "selections": zod.array(zod.object({
+  "id": zod.uuid(),
+  "productId": zod.uuid(),
+  "productName": zod.string(),
+  "moduleId": zod.uuid().nullish(),
+  "moduleName": zod.string().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "submoduleName": zod.string().nullish(),
+  "status": zod.string(),
+  "isCurrent": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.uuid(),
+  "action": zod.string(),
+  "fromStatus": zod.string().nullish(),
+  "toStatus": zod.string(),
+  "reason": zod.string(),
+  "actorEmail": zod.email(),
+  "actorRoleKey": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.uuid(),
+  "customerId": zod.uuid(),
+  "taskKey": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['pending', 'completed', 'skipped']),
+  "required": zod.boolean(),
+  "completedByEmail": zod.email().nullish(),
+  "completedAt": zod.coerce.date().nullish()
+})),
+  "progressPercent": zod.int().min(getPartnerPortalProvisioningResponseProgressPercentMin).max(getPartnerPortalProvisioningResponseProgressPercentMax),
+  "operationallyActive": zod.boolean()
+})
+
+
+/**
+ * @summary Retry or cancel an authorized provisioning operation
+ */
+export const TransitionPartnerPortalProvisioningParams = zod.object({
+  "id": zod.uuid()
+})
+
+
+export const transitionPartnerPortalProvisioningBodyReasonMin = 3;
+export const transitionPartnerPortalProvisioningBodyReasonMax = 1000;
+
+
+
+export const TransitionPartnerPortalProvisioningBody = zod.object({
+  "action": zod.enum(['approve', 'reject', 'retry', 'cancel', 'suspend', 'reactivate']),
+  "expectedVersion": zod.int().min(1),
+  "reason": zod.string().min(transitionPartnerPortalProvisioningBodyReasonMin).max(transitionPartnerPortalProvisioningBodyReasonMax)
+})
+
+export const transitionPartnerPortalProvisioningResponseProgressPercentMin = 0;
+export const transitionPartnerPortalProvisioningResponseProgressPercentMax = 100;
+
+
+
+export const TransitionPartnerPortalProvisioningResponse = zod.object({
+  "operation": zod.object({
+  "id": zod.uuid(),
+  "idempotencyKey": zod.string(),
+  "partnerId": zod.uuid().nullish(),
+  "customerId": zod.uuid().nullish(),
+  "customerName": zod.string().nullish(),
+  "status": zod.enum(['submitted', 'validating', 'approved', 'provisioning', 'provisioned', 'pending_entitlement', 'pending_configuration', 'failed', 'suspended', 'cancelled', 'rejected']),
+  "attemptCount": zod.int(),
+  "transitionVersion": zod.int(),
+  "lastError": zod.string().nullish(),
+  "suspensionAuthority": zod.union([zod.literal('super_admin'),zod.literal('partner'),zod.literal(null)]).nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "customer": zod.union([zod.object({
+  "id": zod.uuid(),
+  "organizationName": zod.string(),
+  "contactName": zod.string().nullish(),
+  "contactEmail": zod.email().nullish(),
+  "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "profile": zod.union([zod.object({
+  "legalName": zod.string().nullish(),
+  "industry": zod.string().nullish(),
+  "contactPhone": zod.string().nullish(),
+  "country": zod.string().nullish(),
+  "state": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "businessAddress": zod.string().nullish(),
+  "expectedUserCount": zod.int().nullish(),
+  "expectedBranchCount": zod.int().nullish(),
+  "administratorName": zod.string().nullish(),
+  "administratorEmail": zod.email().nullish(),
+  "onboardingNotes": zod.string().nullish(),
+  "customerLogoReference": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "primaryColor": zod.string().nullish(),
+  "secondaryColor": zod.string().nullish(),
+  "faviconReference": zod.string().nullish(),
+  "preferredSubdomain": zod.string().nullish(),
+  "customDomainRequest": zod.string().nullish(),
+  "customDomainStatus": zod.string(),
+  "whiteLabelEnabled": zod.boolean()
+}),zod.null()]),
+  "selections": zod.array(zod.object({
+  "id": zod.uuid(),
+  "productId": zod.uuid(),
+  "productName": zod.string(),
+  "moduleId": zod.uuid().nullish(),
+  "moduleName": zod.string().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "submoduleName": zod.string().nullish(),
+  "status": zod.string(),
+  "isCurrent": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.uuid(),
+  "action": zod.string(),
+  "fromStatus": zod.string().nullish(),
+  "toStatus": zod.string(),
+  "reason": zod.string(),
+  "actorEmail": zod.email(),
+  "actorRoleKey": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.uuid(),
+  "customerId": zod.uuid(),
+  "taskKey": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['pending', 'completed', 'skipped']),
+  "required": zod.boolean(),
+  "completedByEmail": zod.email().nullish(),
+  "completedAt": zod.coerce.date().nullish()
+})),
+  "progressPercent": zod.int().min(transitionPartnerPortalProvisioningResponseProgressPercentMin).max(transitionPartnerPortalProvisioningResponseProgressPercentMax),
+  "operationallyActive": zod.boolean()
+})
+
+
+/**
+ * @summary Complete or reopen a partner-editable onboarding task
+ */
+export const UpdatePartnerOnboardingTaskParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updatePartnerOnboardingTaskBodyReasonMin = 3;
+export const updatePartnerOnboardingTaskBodyReasonMax = 1000;
+
+
+
+export const UpdatePartnerOnboardingTaskBody = zod.object({
+  "status": zod.enum(['completed', 'pending', 'skipped']),
+  "reason": zod.string().min(updatePartnerOnboardingTaskBodyReasonMin).max(updatePartnerOnboardingTaskBodyReasonMax)
+})
+
+export const UpdatePartnerOnboardingTaskResponse = zod.object({
+  "id": zod.uuid(),
+  "customerId": zod.uuid(),
+  "taskKey": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['pending', 'completed', 'skipped']),
+  "required": zod.boolean(),
+  "completedByEmail": zod.email().nullish(),
+  "completedAt": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Review provisioning operations across the ecosystem
+ */
+export const ListControlTowerProvisioningQueryParams = zod.object({
+  "partnerId": zod.uuid().optional(),
+  "status": zod.coerce.string().optional()
+})
+
+export const ListControlTowerProvisioningResponseItem = zod.object({
+  "id": zod.uuid(),
+  "idempotencyKey": zod.string(),
+  "partnerId": zod.uuid().nullish(),
+  "customerId": zod.uuid().nullish(),
+  "customerName": zod.string().nullish(),
+  "status": zod.enum(['submitted', 'validating', 'approved', 'provisioning', 'provisioned', 'pending_entitlement', 'pending_configuration', 'failed', 'suspended', 'cancelled', 'rejected']),
+  "attemptCount": zod.int(),
+  "transitionVersion": zod.int(),
+  "lastError": zod.string().nullish(),
+  "suspensionAuthority": zod.union([zod.literal('super_admin'),zod.literal('partner'),zod.literal(null)]).nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListControlTowerProvisioningResponse = zod.array(ListControlTowerProvisioningResponseItem)
+
+
+/**
+ * @summary Read a provisioning operation and its customer history
+ */
+export const GetControlTowerProvisioningParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const getControlTowerProvisioningResponseProgressPercentMin = 0;
+export const getControlTowerProvisioningResponseProgressPercentMax = 100;
+
+
+
+export const GetControlTowerProvisioningResponse = zod.object({
+  "operation": zod.object({
+  "id": zod.uuid(),
+  "idempotencyKey": zod.string(),
+  "partnerId": zod.uuid().nullish(),
+  "customerId": zod.uuid().nullish(),
+  "customerName": zod.string().nullish(),
+  "status": zod.enum(['submitted', 'validating', 'approved', 'provisioning', 'provisioned', 'pending_entitlement', 'pending_configuration', 'failed', 'suspended', 'cancelled', 'rejected']),
+  "attemptCount": zod.int(),
+  "transitionVersion": zod.int(),
+  "lastError": zod.string().nullish(),
+  "suspensionAuthority": zod.union([zod.literal('super_admin'),zod.literal('partner'),zod.literal(null)]).nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "customer": zod.union([zod.object({
+  "id": zod.uuid(),
+  "organizationName": zod.string(),
+  "contactName": zod.string().nullish(),
+  "contactEmail": zod.email().nullish(),
+  "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "profile": zod.union([zod.object({
+  "legalName": zod.string().nullish(),
+  "industry": zod.string().nullish(),
+  "contactPhone": zod.string().nullish(),
+  "country": zod.string().nullish(),
+  "state": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "businessAddress": zod.string().nullish(),
+  "expectedUserCount": zod.int().nullish(),
+  "expectedBranchCount": zod.int().nullish(),
+  "administratorName": zod.string().nullish(),
+  "administratorEmail": zod.email().nullish(),
+  "onboardingNotes": zod.string().nullish(),
+  "customerLogoReference": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "primaryColor": zod.string().nullish(),
+  "secondaryColor": zod.string().nullish(),
+  "faviconReference": zod.string().nullish(),
+  "preferredSubdomain": zod.string().nullish(),
+  "customDomainRequest": zod.string().nullish(),
+  "customDomainStatus": zod.string(),
+  "whiteLabelEnabled": zod.boolean()
+}),zod.null()]),
+  "selections": zod.array(zod.object({
+  "id": zod.uuid(),
+  "productId": zod.uuid(),
+  "productName": zod.string(),
+  "moduleId": zod.uuid().nullish(),
+  "moduleName": zod.string().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "submoduleName": zod.string().nullish(),
+  "status": zod.string(),
+  "isCurrent": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.uuid(),
+  "action": zod.string(),
+  "fromStatus": zod.string().nullish(),
+  "toStatus": zod.string(),
+  "reason": zod.string(),
+  "actorEmail": zod.email(),
+  "actorRoleKey": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.uuid(),
+  "customerId": zod.uuid(),
+  "taskKey": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['pending', 'completed', 'skipped']),
+  "required": zod.boolean(),
+  "completedByEmail": zod.email().nullish(),
+  "completedAt": zod.coerce.date().nullish()
+})),
+  "progressPercent": zod.int().min(getControlTowerProvisioningResponseProgressPercentMin).max(getControlTowerProvisioningResponseProgressPercentMax),
+  "operationallyActive": zod.boolean()
+})
+
+
+/**
+ * @summary Approve, reject, retry, suspend, or reactivate a provisioning operation
+ */
+export const TransitionControlTowerProvisioningParams = zod.object({
+  "id": zod.uuid()
+})
+
+
+export const transitionControlTowerProvisioningBodyReasonMin = 3;
+export const transitionControlTowerProvisioningBodyReasonMax = 1000;
+
+
+
+export const TransitionControlTowerProvisioningBody = zod.object({
+  "action": zod.enum(['approve', 'reject', 'retry', 'cancel', 'suspend', 'reactivate']),
+  "expectedVersion": zod.int().min(1),
+  "reason": zod.string().min(transitionControlTowerProvisioningBodyReasonMin).max(transitionControlTowerProvisioningBodyReasonMax)
+})
+
+export const transitionControlTowerProvisioningResponseProgressPercentMin = 0;
+export const transitionControlTowerProvisioningResponseProgressPercentMax = 100;
+
+
+
+export const TransitionControlTowerProvisioningResponse = zod.object({
+  "operation": zod.object({
+  "id": zod.uuid(),
+  "idempotencyKey": zod.string(),
+  "partnerId": zod.uuid().nullish(),
+  "customerId": zod.uuid().nullish(),
+  "customerName": zod.string().nullish(),
+  "status": zod.enum(['submitted', 'validating', 'approved', 'provisioning', 'provisioned', 'pending_entitlement', 'pending_configuration', 'failed', 'suspended', 'cancelled', 'rejected']),
+  "attemptCount": zod.int(),
+  "transitionVersion": zod.int(),
+  "lastError": zod.string().nullish(),
+  "suspensionAuthority": zod.union([zod.literal('super_admin'),zod.literal('partner'),zod.literal(null)]).nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),
+  "customer": zod.union([zod.object({
+  "id": zod.uuid(),
+  "organizationName": zod.string(),
+  "contactName": zod.string().nullish(),
+  "contactEmail": zod.email().nullish(),
+  "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['active', 'inactive', 'suspended']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "profile": zod.union([zod.object({
+  "legalName": zod.string().nullish(),
+  "industry": zod.string().nullish(),
+  "contactPhone": zod.string().nullish(),
+  "country": zod.string().nullish(),
+  "state": zod.string().nullish(),
+  "city": zod.string().nullish(),
+  "businessAddress": zod.string().nullish(),
+  "expectedUserCount": zod.int().nullish(),
+  "expectedBranchCount": zod.int().nullish(),
+  "administratorName": zod.string().nullish(),
+  "administratorEmail": zod.email().nullish(),
+  "onboardingNotes": zod.string().nullish(),
+  "customerLogoReference": zod.string().nullish(),
+  "brandName": zod.string().nullish(),
+  "primaryColor": zod.string().nullish(),
+  "secondaryColor": zod.string().nullish(),
+  "faviconReference": zod.string().nullish(),
+  "preferredSubdomain": zod.string().nullish(),
+  "customDomainRequest": zod.string().nullish(),
+  "customDomainStatus": zod.string(),
+  "whiteLabelEnabled": zod.boolean()
+}),zod.null()]),
+  "selections": zod.array(zod.object({
+  "id": zod.uuid(),
+  "productId": zod.uuid(),
+  "productName": zod.string(),
+  "moduleId": zod.uuid().nullish(),
+  "moduleName": zod.string().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "submoduleName": zod.string().nullish(),
+  "status": zod.string(),
+  "isCurrent": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})),
+  "events": zod.array(zod.object({
+  "id": zod.uuid(),
+  "action": zod.string(),
+  "fromStatus": zod.string().nullish(),
+  "toStatus": zod.string(),
+  "reason": zod.string(),
+  "actorEmail": zod.email(),
+  "actorRoleKey": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "tasks": zod.array(zod.object({
+  "id": zod.uuid(),
+  "customerId": zod.uuid(),
+  "taskKey": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['pending', 'completed', 'skipped']),
+  "required": zod.boolean(),
+  "completedByEmail": zod.email().nullish(),
+  "completedAt": zod.coerce.date().nullish()
+})),
+  "progressPercent": zod.int().min(transitionControlTowerProvisioningResponseProgressPercentMin).max(transitionControlTowerProvisioningResponseProgressPercentMax),
+  "operationallyActive": zod.boolean()
+})
+
+
+/**
+ * @summary Resolve an onboarding task after verifiable administrative checks
+ */
+export const UpdateControlTowerOnboardingTaskParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateControlTowerOnboardingTaskBodyReasonMin = 3;
+export const updateControlTowerOnboardingTaskBodyReasonMax = 1000;
+
+
+
+export const UpdateControlTowerOnboardingTaskBody = zod.object({
+  "status": zod.enum(['completed', 'pending', 'skipped']),
+  "reason": zod.string().min(updateControlTowerOnboardingTaskBodyReasonMin).max(updateControlTowerOnboardingTaskBodyReasonMax)
+})
+
+export const UpdateControlTowerOnboardingTaskResponse = zod.object({
+  "id": zod.uuid(),
+  "customerId": zod.uuid(),
+  "taskKey": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['pending', 'completed', 'skipped']),
+  "required": zod.boolean(),
+  "completedByEmail": zod.email().nullish(),
+  "completedAt": zod.coerce.date().nullish()
+})
+
+
+/**
+ * @summary Read a partner's explicitly permitted product and module catalog
+ */
+export const GetControlTowerPartnerCatalogParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const GetControlTowerPartnerCatalogResponseItem = zod.object({
+  "id": zod.uuid().nullish(),
+  "productId": zod.uuid(),
+  "productKey": zod.string(),
+  "productName": zod.string(),
+  "productDescription": zod.string().nullish(),
+  "moduleId": zod.uuid().nullish(),
+  "moduleKey": zod.string().nullish(),
+  "moduleName": zod.string().nullish(),
+  "moduleDescription": zod.string().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "submoduleKey": zod.string().nullish(),
+  "submoduleName": zod.string().nullish(),
+  "submoduleDescription": zod.string().nullish(),
+  "dependencies": zod.array(zod.string()),
+  "status": zod.enum(['active', 'inactive']),
+  "available": zod.boolean(),
+  "unavailableReason": zod.string().nullable()
+})
+export const GetControlTowerPartnerCatalogResponse = zod.array(GetControlTowerPartnerCatalogResponseItem)
+
+
+/**
+ * @summary Replace explicit product and module scope for a partner
+ */
+export const UpdateControlTowerPartnerCatalogParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateControlTowerPartnerCatalogBodyEntriesMax = 500;
+
+
+
+export const UpdateControlTowerPartnerCatalogBody = zod.object({
+  "entries": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "status": zod.enum(['active', 'inactive'])
+})).max(updateControlTowerPartnerCatalogBodyEntriesMax)
+})
+
+export const UpdateControlTowerPartnerCatalogResponseItem = zod.object({
+  "id": zod.uuid().nullish(),
+  "productId": zod.uuid(),
+  "productKey": zod.string(),
+  "productName": zod.string(),
+  "productDescription": zod.string().nullish(),
+  "moduleId": zod.uuid().nullish(),
+  "moduleKey": zod.string().nullish(),
+  "moduleName": zod.string().nullish(),
+  "moduleDescription": zod.string().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "submoduleKey": zod.string().nullish(),
+  "submoduleName": zod.string().nullish(),
+  "submoduleDescription": zod.string().nullish(),
+  "dependencies": zod.array(zod.string()),
+  "status": zod.enum(['active', 'inactive']),
+  "available": zod.boolean(),
+  "unavailableReason": zod.string().nullable()
+})
+export const UpdateControlTowerPartnerCatalogResponse = zod.array(UpdateControlTowerPartnerCatalogResponseItem)
+
+
+/**
+ * @summary Read the effective inherited partner branding policy
+ */
+export const GetControlTowerPartnerBrandingPolicyParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const getControlTowerPartnerBrandingPolicyResponseAllowedSubdomainSuffixesItemMax = 253;
+
+export const getControlTowerPartnerBrandingPolicyResponseAllowedPrimaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getControlTowerPartnerBrandingPolicyResponseAllowedSecondaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const GetControlTowerPartnerBrandingPolicyResponse = zod.object({
+  "allowWhiteLabel": zod.boolean(),
+  "allowSubdomain": zod.boolean(),
+  "allowedSubdomainSuffixes": zod.array(zod.string().max(getControlTowerPartnerBrandingPolicyResponseAllowedSubdomainSuffixesItemMax)),
+  "allowCustomDomainRequests": zod.boolean(),
+  "allowedPrimaryColors": zod.array(zod.string().regex(getControlTowerPartnerBrandingPolicyResponseAllowedPrimaryColorsItemRegExp)),
+  "allowedSecondaryColors": zod.array(zod.string().regex(getControlTowerPartnerBrandingPolicyResponseAllowedSecondaryColorsItemRegExp))
+})
+
+
+/**
+ * @summary Set a partner branding policy no broader than its parent policy
+ */
+export const UpdateControlTowerPartnerBrandingPolicyParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateControlTowerPartnerBrandingPolicyBodyAllowedSubdomainSuffixesItemMax = 253;
+
+export const updateControlTowerPartnerBrandingPolicyBodyAllowedPrimaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateControlTowerPartnerBrandingPolicyBodyAllowedSecondaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const UpdateControlTowerPartnerBrandingPolicyBody = zod.object({
+  "allowWhiteLabel": zod.boolean(),
+  "allowSubdomain": zod.boolean(),
+  "allowedSubdomainSuffixes": zod.array(zod.string().max(updateControlTowerPartnerBrandingPolicyBodyAllowedSubdomainSuffixesItemMax)),
+  "allowCustomDomainRequests": zod.boolean(),
+  "allowedPrimaryColors": zod.array(zod.string().regex(updateControlTowerPartnerBrandingPolicyBodyAllowedPrimaryColorsItemRegExp)),
+  "allowedSecondaryColors": zod.array(zod.string().regex(updateControlTowerPartnerBrandingPolicyBodyAllowedSecondaryColorsItemRegExp))
+})
+
+export const updateControlTowerPartnerBrandingPolicyResponseAllowedSubdomainSuffixesItemMax = 253;
+
+export const updateControlTowerPartnerBrandingPolicyResponseAllowedPrimaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateControlTowerPartnerBrandingPolicyResponseAllowedSecondaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const UpdateControlTowerPartnerBrandingPolicyResponse = zod.object({
+  "allowWhiteLabel": zod.boolean(),
+  "allowSubdomain": zod.boolean(),
+  "allowedSubdomainSuffixes": zod.array(zod.string().max(updateControlTowerPartnerBrandingPolicyResponseAllowedSubdomainSuffixesItemMax)),
+  "allowCustomDomainRequests": zod.boolean(),
+  "allowedPrimaryColors": zod.array(zod.string().regex(updateControlTowerPartnerBrandingPolicyResponseAllowedPrimaryColorsItemRegExp)),
+  "allowedSecondaryColors": zod.array(zod.string().regex(updateControlTowerPartnerBrandingPolicyResponseAllowedSecondaryColorsItemRegExp))
+})
+
+
+/**
+ * @summary Read the Super Admin's root branding policy
+ */
+export const getControlTowerBrandingPolicyResponseAllowedSubdomainSuffixesItemMax = 253;
+
+export const getControlTowerBrandingPolicyResponseAllowedPrimaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const getControlTowerBrandingPolicyResponseAllowedSecondaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const GetControlTowerBrandingPolicyResponse = zod.object({
+  "allowWhiteLabel": zod.boolean(),
+  "allowSubdomain": zod.boolean(),
+  "allowedSubdomainSuffixes": zod.array(zod.string().max(getControlTowerBrandingPolicyResponseAllowedSubdomainSuffixesItemMax)),
+  "allowCustomDomainRequests": zod.boolean(),
+  "allowedPrimaryColors": zod.array(zod.string().regex(getControlTowerBrandingPolicyResponseAllowedPrimaryColorsItemRegExp)),
+  "allowedSecondaryColors": zod.array(zod.string().regex(getControlTowerBrandingPolicyResponseAllowedSecondaryColorsItemRegExp))
+})
+
+
+/**
+ * @summary Update the Super Admin's root branding constraints
+ */
+export const updateControlTowerBrandingPolicyBodyAllowedSubdomainSuffixesItemMax = 253;
+
+export const updateControlTowerBrandingPolicyBodyAllowedPrimaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateControlTowerBrandingPolicyBodyAllowedSecondaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const UpdateControlTowerBrandingPolicyBody = zod.object({
+  "allowWhiteLabel": zod.boolean(),
+  "allowSubdomain": zod.boolean(),
+  "allowedSubdomainSuffixes": zod.array(zod.string().max(updateControlTowerBrandingPolicyBodyAllowedSubdomainSuffixesItemMax)),
+  "allowCustomDomainRequests": zod.boolean(),
+  "allowedPrimaryColors": zod.array(zod.string().regex(updateControlTowerBrandingPolicyBodyAllowedPrimaryColorsItemRegExp)),
+  "allowedSecondaryColors": zod.array(zod.string().regex(updateControlTowerBrandingPolicyBodyAllowedSecondaryColorsItemRegExp))
+})
+
+export const updateControlTowerBrandingPolicyResponseAllowedSubdomainSuffixesItemMax = 253;
+
+export const updateControlTowerBrandingPolicyResponseAllowedPrimaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const updateControlTowerBrandingPolicyResponseAllowedSecondaryColorsItemRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+
+
+export const UpdateControlTowerBrandingPolicyResponse = zod.object({
+  "allowWhiteLabel": zod.boolean(),
+  "allowSubdomain": zod.boolean(),
+  "allowedSubdomainSuffixes": zod.array(zod.string().max(updateControlTowerBrandingPolicyResponseAllowedSubdomainSuffixesItemMax)),
+  "allowCustomDomainRequests": zod.boolean(),
+  "allowedPrimaryColors": zod.array(zod.string().regex(updateControlTowerBrandingPolicyResponseAllowedPrimaryColorsItemRegExp)),
+  "allowedSecondaryColors": zod.array(zod.string().regex(updateControlTowerBrandingPolicyResponseAllowedSecondaryColorsItemRegExp))
 })
 
 
@@ -1348,6 +2561,7 @@ export const ListControlTowerMembersResponseItem = zod.object({
   "displayName": zod.string().nullish(),
   "roleKey": zod.string(),
   "roleName": zod.string(),
+  "partnerId": zod.uuid().nullable(),
   "status": zod.enum(['active', 'suspended']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -1369,6 +2583,7 @@ export const updateControlTowerMemberBodyRoleKeyMax = 80;
 
 export const UpdateControlTowerMemberBody = zod.object({
   "roleKey": zod.string().min(updateControlTowerMemberBodyRoleKeyMin).max(updateControlTowerMemberBodyRoleKeyMax).optional(),
+  "partnerId": zod.uuid().nullish(),
   "status": zod.enum(['active', 'suspended']).optional()
 })
 
@@ -1379,6 +2594,7 @@ export const UpdateControlTowerMemberResponse = zod.object({
   "displayName": zod.string().nullish(),
   "roleKey": zod.string(),
   "roleName": zod.string(),
+  "partnerId": zod.uuid().nullable(),
   "status": zod.enum(['active', 'suspended']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -1392,6 +2608,7 @@ export const ListControlTowerInvitationsResponseItem = zod.object({
   "id": zod.uuid(),
   "email": zod.email(),
   "roleKey": zod.string(),
+  "partnerId": zod.uuid().nullable(),
   "status": zod.enum(['pending', 'accepted', 'revoked', 'expired']),
   "invitedByEmail": zod.email(),
   "createdAt": zod.coerce.date(),
@@ -1410,13 +2627,15 @@ export const createControlTowerInvitationBodyRoleKeyMax = 80;
 
 export const CreateControlTowerInvitationBody = zod.object({
   "email": zod.email(),
-  "roleKey": zod.string().min(createControlTowerInvitationBodyRoleKeyMin).max(createControlTowerInvitationBodyRoleKeyMax)
+  "roleKey": zod.string().min(createControlTowerInvitationBodyRoleKeyMin).max(createControlTowerInvitationBodyRoleKeyMax),
+  "partnerId": zod.uuid().nullish()
 })
 
 export const CreateControlTowerInvitationResponse = zod.object({
   "id": zod.uuid(),
   "email": zod.email(),
   "roleKey": zod.string(),
+  "partnerId": zod.uuid().nullable(),
   "status": zod.enum(['pending', 'accepted', 'revoked', 'expired']),
   "invitedByEmail": zod.email(),
   "createdAt": zod.coerce.date(),
@@ -1439,6 +2658,7 @@ export const UpdateControlTowerInvitationResponse = zod.object({
   "id": zod.uuid(),
   "email": zod.email(),
   "roleKey": zod.string(),
+  "partnerId": zod.uuid().nullable(),
   "status": zod.enum(['pending', 'accepted', 'revoked', 'expired']),
   "invitedByEmail": zod.email(),
   "createdAt": zod.coerce.date(),

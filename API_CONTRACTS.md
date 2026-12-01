@@ -18,11 +18,23 @@ The shared Express service mounts under `/api`. The Control Tower contract inclu
 - Role list/create/update.
 - Member list/update.
 - Invitation list/create/revoke.
+- Partner portal summary, inherited product/module catalogue, paginated customer search, customer profile/selection updates, onboarding tasks, and partner-scoped provisioning details/transitions.
+- Super Admin provisioning queue, operation details/events/tasks, transitions, and customer lifecycle controls.
+- Partner catalogue and branding-policy management, with inherited restrictions.
 - Draft, versioned plan definitions with product/module/submodule items, limits, eligibility, approval, and retirement.
 - Partner/customer plan or direct product/module/submodule grants, including scheduled access, suspend/reactivate/revoke, immutable event history, and expiry recording during evaluation.
 - Account-wide effective product/module access plus per-capability entitlement resolution.
 
-Protected data routes require a verified signed-in identity and database-backed permission. Session status is used by the UI to distinguish an authenticated account from a Control Tower member. New permissions are `plans:read`, `plans:manage`, `plans:approve`, `entitlements:read`, and `entitlements:manage`; no existing role receives these permissions automatically. Super Admin wildcard access follows the current role model.
+Protected data routes require a verified signed-in identity and database-backed permission. Session status is used by the UI to distinguish an authenticated account from a Control Tower member. Partner portal access uses `partner_portal:read` and `partner_portal:manage`; a partner-linked identity is denied global administration routes even if its assigned role contains a wildcard. Plan/entitlement permissions remain separately enforced; no existing role receives new permissions automatically. Super Admin wildcard access follows the current role model.
+
+## Partner onboarding and provisioning rules
+
+- Partner scope is derived from the signed-in membership's `partnerId` and verified against the partner hierarchy for every portal request; browser-supplied customer or partner identifiers do not grant authority.
+- Partner identities cannot use global Control Tower administration routes. Suspended partner or parent records cannot use the portal.
+- Customer submissions create inactive Control Tower customer records and recoverable operations; they do not create product tenants, issue grants, send invitations, or activate custom domains.
+- Catalog selection is limited to the intersection of each partner ancestor's eligible scopes. Required module/submodule dependencies are checked again on submission.
+- Customer-count limits count active, inactive, and suspended customer records consistently. Creation, reassignment, retry, and partner hierarchy updates use transactional scope locks and capacity checks.
+- Operation transitions use idempotency keys, an expected transition version, safe retry boundaries, an append-only provisioning history, and audit entries. A stale transition returns a conflict instead of silently overwriting newer work.
 
 ## Plan and entitlement rules
 
@@ -30,9 +42,9 @@ Protected data routes require a verified signed-in identity and database-backed 
 - Grant creation validates registered catalog references, account status, plan approval, target eligibility, and date ordering. Trial and temporary grants require expiry.
 - Grant transitions use an expected version; stale writes conflict. Revocation is terminal and history is retained.
 - `GET /control-tower/entitlements/resolve` evaluates a Control Tower decision, but does not itself integrate with or enforce Growgine AI/BuildOS product API or AI tool access.
-- Partner-sourced customer grants fail closed until a verified partner identity and tenant-scoped authorization context are implemented.
+- The partner portal does not issue entitlement grants. Grant APIs remain separately permissioned; selections stay pending until an authorized Super Admin verifies the appropriate grant and product integration.
 - Expiry is computed from the stored time window and denies access at resolution time. The first grant-list or access-resolution read after expiry persists an expiry event; there is no background expiry worker.
-- The versioned plan/grant schema must be reconciled with the earlier empty draft tables in development before schema push; inspect the diff and obtain approval before applying changes described in [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
+- The prior additive Phase 3 schema is present in development. New Phase 2 partner-onboarding tables and nullable partner-scope columns are modeled in code but remain unpushed; review the exact schema diff and obtain explicit development-database approval before applying it, as described in [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 
 ## Integration boundary
 

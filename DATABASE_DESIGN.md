@@ -27,7 +27,7 @@ Product-owned business data remains in each product's database and is accessed o
 | `control_tower_entitlement_grants` | Account-scoped, version-pinned, time-bounded access grants |
 | `control_tower_entitlement_events` | Append-only grant history with before/after state and actor/reason |
 
-This schema still does **not** model provisioned customer tenants, branches, subscriptions, invoices, payments, tax, partner commissions, branding/domain configuration, support tickets, job execution, or cross-product identity mappings.
+The Control Tower records customer onboarding profiles, product/module selections, branding requests, provisioning tasks, access state, and operation history. These remain control-plane records; they do **not** provision product-side tenants or branches and do not store subscriptions, invoices, payments, tax, partner commissions, support tickets, job execution, or cross-product identity mappings.
 
 ## Entitlement model
 
@@ -38,7 +38,7 @@ This schema still does **not** model provisioned customer tenants, branches, sub
 - Plan limits and named usage limits are returned by the resolver. The Control Tower enforces partner customer-count limits; user, branch, and product usage limits require product adapters before they can be enforced against product-owned data.
 - Tier/customer-type eligibility is checked when creating a grant. The resulting grant remains pinned if those mutable account attributes later change, avoiding silent access changes.
 - Expiry is enforced by the resolver from timestamps. The first grant-list or resolution read after the expiry boundary marks the grant expired and writes an append-only event/audit record; no background expiry worker is implemented.
-- Partner-issued customer grants fail closed: scoped partner identity and authorization are not implemented.
+- Partner identities and customer records are partner-scoped, but the partner portal does not issue entitlement grants. Grants remain on the separately authorized Super Admin path, and product-side access is not activated by a selection record.
 - The resolver is only a Control Tower decision endpoint. Growgine AI and Ashraya BuildOS product APIs/tools do not yet call it.
 
 ## Integrity and migration status
@@ -47,15 +47,26 @@ This schema still does **not** model provisioned customer tenants, branches, sub
 - Application writes that need audit entries use database transactions.
 - Module and submodule dependency cycles, product references, and partner parent cycles are validated by application routes.
 - Audit events are append-only through the application API; direct database authority and retention controls have not been reviewed.
-- The versioned Phase 3 schema has not been reconciled with the current development schema. An earlier draft push created `control_tower_plans`, `control_tower_plan_entitlements`, and `control_tower_access_grants`; their row counts were zero when checked on December 1, 2026. The merged implementation uses the versioned plan/grant/event tables below. Review any table/column rename or removal before the next development push. No production schema was inspected or changed.
+- The versioned Phase 3 plan/grant/event schema is present in the development database following the prior user-approved additive push. A read-only inspection on December 1, 2026 found the versioned tables empty and the earlier draft tables `control_tower_plan_entitlements` and `control_tower_access_grants` absent. No production schema was inspected or changed.
 
 ### Proposed development schema impact
 
-Use the existing versioned schema: `control_tower_submodules`, `control_tower_plans`, `control_tower_plan_versions`, `control_tower_plan_items`, `control_tower_entitlement_grants`, and `control_tower_entitlement_events`. Add or reconcile indexes, foreign keys, uniqueness checks, and scope checks as required. The draft tables currently in development were empty at last inspection; do not assume a rename/drop is safe without reviewing the schema diff. No production migration is included.
+The Phase 2 Milestone #5 schema changes below are represented in code but have **not** been pushed. Before applying them, show the exact Drizzle diff and obtain the user's explicit approval for the development database only.
+
+| Change | Additive development impact |
+| --- | --- |
+| Partner access scope | Add nullable `partner_id` and an index to `control_tower_memberships` and `control_tower_invitations`; existing rows remain unassigned. |
+| Partner catalogue | Add `control_tower_partner_catalog_entries` for partner-level product/module/submodule eligibility. |
+| Branding policy | Add `control_tower_branding_policies` for inherited white-label, subdomain, domain-request, and color restrictions. |
+| Customer profile and selections | Add `control_tower_customer_profiles` and `control_tower_customer_selections`; selection history is retained with a current-selection marker. |
+| Onboarding and access state | Add `control_tower_customer_onboarding_tasks` and `control_tower_customer_access_controls`; suspension state and prior customer status are preserved. |
+| Recoverable provisioning | Add `control_tower_provisioning_operations` and append-only `control_tower_provisioning_events`, including partner-scoped idempotency and audit metadata. |
+
+The proposed change adds eight tables, two nullable foreign-key columns, and their indexes/constraints. It does not drop or rename existing tables or columns, or overwrite existing rows. No production migration is included.
 
 ## Future tenant design constraints
 
-Before partner/customer self-service:
+Before product-side tenant provisioning:
 
 1. Define account, tenant, company, branch, parent-partner, and product-scope identifiers.
 2. Add tenant-aware indexes and enforce scope on every read/write query.

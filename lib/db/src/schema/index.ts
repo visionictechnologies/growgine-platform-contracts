@@ -19,3 +19,4 @@
 
 export * from "./control-tower";
 export * from "./control-tower-entitlements";
+export * from "./control-tower-onboarding";

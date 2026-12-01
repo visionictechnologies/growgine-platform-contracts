@@ -62,10 +62,25 @@ import type {
   ControlTowerSubmodule,
   ControlTowerSubmoduleInput,
   ControlTowerSubmoduleUpdate,
+  CustomerLifecycleAction,
   HealthStatus,
   ListControlTowerActivityParams,
   ListControlTowerEntitlementsParams,
+  ListControlTowerProvisioningParams,
   ListControlTowerSubmodulesParams,
+  ListPartnerPortalCustomersParams,
+  OnboardingTask,
+  OnboardingTaskUpdate,
+  PartnerBrandingPolicy,
+  PartnerCatalogItem,
+  PartnerCatalogUpdate,
+  PartnerPortalCustomerPage,
+  PartnerPortalCustomerUpdate,
+  PartnerPortalSummary,
+  ProvisioningDetail,
+  ProvisioningInput,
+  ProvisioningOperation,
+  ProvisioningTransition,
   ResolveControlTowerEntitlementsParams
 } from './api.schemas';
 
@@ -3152,6 +3167,1918 @@ export const useUpdateControlTowerCustomer = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getUpdateControlTowerCustomerMutationOptions(options), queryClient);
+    }
+
+export const getTransitionControlTowerCustomerLifecycleUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/customers/${id}/lifecycle`
+}
+
+/**
+ * @summary Suspend or reactivate a customer with an audit reason
+ */
+export const transitionControlTowerCustomerLifecycle = async (id: string,
+    customerLifecycleAction: CustomerLifecycleAction, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerCustomer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerCustomer>(getTransitionControlTowerCustomerLifecycleUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(customerLifecycleAction)
+  }
+);}
+
+
+
+
+
+export const getTransitionControlTowerCustomerLifecycleMutationKey = () => ['transitionControlTowerCustomerLifecycle'] as const;
+
+export const getTransitionControlTowerCustomerLifecycleMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionControlTowerCustomerLifecycle>>, TError,TransitionControlTowerCustomerLifecycleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof transitionControlTowerCustomerLifecycle>>, TError,TransitionControlTowerCustomerLifecycleMutationVariables, TContext> => {
+
+const mutationKey = getTransitionControlTowerCustomerLifecycleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof transitionControlTowerCustomerLifecycle>>, TransitionControlTowerCustomerLifecycleMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  transitionControlTowerCustomerLifecycle(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TransitionControlTowerCustomerLifecycleMutationResult = NonNullable<Awaited<ReturnType<typeof transitionControlTowerCustomerLifecycle>>>
+    export type TransitionControlTowerCustomerLifecycleMutationBody = BodyType<CustomerLifecycleAction>
+    export type TransitionControlTowerCustomerLifecycleMutationError = ErrorType<void>
+    export type TransitionControlTowerCustomerLifecycleMutationVariables = {id: string;data: BodyType<CustomerLifecycleAction>}
+
+    /**
+ * @summary Suspend or reactivate a customer with an audit reason
+ */
+export const useTransitionControlTowerCustomerLifecycle = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionControlTowerCustomerLifecycle>>, TError,TransitionControlTowerCustomerLifecycleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof transitionControlTowerCustomerLifecycle>>,
+        TError,
+        TransitionControlTowerCustomerLifecycleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTransitionControlTowerCustomerLifecycleMutationOptions(options), queryClient);
+    }
+
+export const getGetPartnerPortalSummaryUrl = () => {
+
+
+
+
+  return `/api/control-tower/partner-portal/summary`
+}
+
+/**
+ * @summary Get partner-scoped customer onboarding metrics
+ */
+export const getPartnerPortalSummary = async ( options?: Parameters<typeof customFetch>[1]): Promise<PartnerPortalSummary> => {
+
+  return customFetch<PartnerPortalSummary>(getGetPartnerPortalSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPartnerPortalSummaryQueryKey = () => {
+    return [
+    `/api/control-tower/partner-portal/summary`
+    ] as const;
+    }
+
+
+export const getGetPartnerPortalSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPartnerPortalSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPartnerPortalSummary>>> = ({ signal }) => getPartnerPortalSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPartnerPortalSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getPartnerPortalSummary>>>
+export type GetPartnerPortalSummaryQueryError = ErrorType<unknown>
+
+
+export function useGetPartnerPortalSummary<TData = Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPartnerPortalSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getPartnerPortalSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPartnerPortalSummary<TData = Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPartnerPortalSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getPartnerPortalSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPartnerPortalSummary<TData = Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get partner-scoped customer onboarding metrics
+ */
+
+export function useGetPartnerPortalSummary<TData = Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPartnerPortalSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPartnerPortalCatalogUrl = () => {
+
+
+
+
+  return `/api/control-tower/partner-portal/catalog`
+}
+
+/**
+ * @summary List products and modules permitted for the authenticated partner
+ */
+export const listPartnerPortalCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<PartnerCatalogItem[]> => {
+
+  return customFetch<PartnerCatalogItem[]>(getListPartnerPortalCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPartnerPortalCatalogQueryKey = () => {
+    return [
+    `/api/control-tower/partner-portal/catalog`
+    ] as const;
+    }
+
+
+export const getListPartnerPortalCatalogQueryOptions = <TData = Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPartnerPortalCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPartnerPortalCatalog>>> = ({ signal }) => listPartnerPortalCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPartnerPortalCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof listPartnerPortalCatalog>>>
+export type ListPartnerPortalCatalogQueryError = ErrorType<unknown>
+
+
+export function useListPartnerPortalCatalog<TData = Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPartnerPortalCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof listPartnerPortalCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPartnerPortalCatalog<TData = Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPartnerPortalCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof listPartnerPortalCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPartnerPortalCatalog<TData = Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List products and modules permitted for the authenticated partner
+ */
+
+export function useListPartnerPortalCatalog<TData = Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPartnerPortalCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPartnerPortalCustomersUrl = (params?: ListPartnerPortalCustomersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/control-tower/partner-portal/customers?${stringifiedParams}` : `/api/control-tower/partner-portal/customers`
+}
+
+/**
+ * @summary Search downstream customers in the authenticated partner scope
+ */
+export const listPartnerPortalCustomers = async (params?: ListPartnerPortalCustomersParams, options?: Parameters<typeof customFetch>[1]): Promise<PartnerPortalCustomerPage> => {
+
+  return customFetch<PartnerPortalCustomerPage>(getListPartnerPortalCustomersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPartnerPortalCustomersQueryKey = (params?: ListPartnerPortalCustomersParams,) => {
+    return [
+    `/api/control-tower/partner-portal/customers`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListPartnerPortalCustomersQueryOptions = <TData = Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError = ErrorType<unknown>>(params?: ListPartnerPortalCustomersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPartnerPortalCustomersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPartnerPortalCustomers>>> = ({ signal }) => listPartnerPortalCustomers(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPartnerPortalCustomersQueryResult = NonNullable<Awaited<ReturnType<typeof listPartnerPortalCustomers>>>
+export type ListPartnerPortalCustomersQueryError = ErrorType<unknown>
+
+
+export function useListPartnerPortalCustomers<TData = Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListPartnerPortalCustomersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPartnerPortalCustomers>>,
+          TError,
+          Awaited<ReturnType<typeof listPartnerPortalCustomers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPartnerPortalCustomers<TData = Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError = ErrorType<unknown>>(
+ params?: ListPartnerPortalCustomersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPartnerPortalCustomers>>,
+          TError,
+          Awaited<ReturnType<typeof listPartnerPortalCustomers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPartnerPortalCustomers<TData = Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError = ErrorType<unknown>>(
+ params?: ListPartnerPortalCustomersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search downstream customers in the authenticated partner scope
+ */
+
+export function useListPartnerPortalCustomers<TData = Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError = ErrorType<unknown>>(
+ params?: ListPartnerPortalCustomersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalCustomers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPartnerPortalCustomersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdatePartnerPortalCustomerUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/partner-portal/customers/${id}`
+}
+
+/**
+ * @summary Update scoped customer details, selections, or branding references
+ */
+export const updatePartnerPortalCustomer = async (id: string,
+    partnerPortalCustomerUpdate: PartnerPortalCustomerUpdate, options?: Parameters<typeof customFetch>[1]): Promise<ProvisioningDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProvisioningDetail>(getUpdatePartnerPortalCustomerUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(partnerPortalCustomerUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdatePartnerPortalCustomerMutationKey = () => ['updatePartnerPortalCustomer'] as const;
+
+export const getUpdatePartnerPortalCustomerMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePartnerPortalCustomer>>, TError,UpdatePartnerPortalCustomerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePartnerPortalCustomer>>, TError,UpdatePartnerPortalCustomerMutationVariables, TContext> => {
+
+const mutationKey = getUpdatePartnerPortalCustomerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePartnerPortalCustomer>>, UpdatePartnerPortalCustomerMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePartnerPortalCustomer(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePartnerPortalCustomerMutationResult = NonNullable<Awaited<ReturnType<typeof updatePartnerPortalCustomer>>>
+    export type UpdatePartnerPortalCustomerMutationBody = BodyType<PartnerPortalCustomerUpdate>
+    export type UpdatePartnerPortalCustomerMutationError = ErrorType<void>
+    export type UpdatePartnerPortalCustomerMutationVariables = {id: string;data: BodyType<PartnerPortalCustomerUpdate>}
+
+    /**
+ * @summary Update scoped customer details, selections, or branding references
+ */
+export const useUpdatePartnerPortalCustomer = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePartnerPortalCustomer>>, TError,UpdatePartnerPortalCustomerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updatePartnerPortalCustomer>>,
+        TError,
+        UpdatePartnerPortalCustomerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdatePartnerPortalCustomerMutationOptions(options), queryClient);
+    }
+
+export const getListPartnerPortalProvisioningUrl = () => {
+
+
+
+
+  return `/api/control-tower/partner-portal/provisioning`
+}
+
+/**
+ * @summary List provisioning operations for the authenticated partner
+ */
+export const listPartnerPortalProvisioning = async ( options?: Parameters<typeof customFetch>[1]): Promise<ProvisioningOperation[]> => {
+
+  return customFetch<ProvisioningOperation[]>(getListPartnerPortalProvisioningUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPartnerPortalProvisioningQueryKey = () => {
+    return [
+    `/api/control-tower/partner-portal/provisioning`
+    ] as const;
+    }
+
+
+export const getListPartnerPortalProvisioningQueryOptions = <TData = Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPartnerPortalProvisioningQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPartnerPortalProvisioning>>> = ({ signal }) => listPartnerPortalProvisioning({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListPartnerPortalProvisioningQueryResult = NonNullable<Awaited<ReturnType<typeof listPartnerPortalProvisioning>>>
+export type ListPartnerPortalProvisioningQueryError = ErrorType<unknown>
+
+
+export function useListPartnerPortalProvisioning<TData = Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPartnerPortalProvisioning>>,
+          TError,
+          Awaited<ReturnType<typeof listPartnerPortalProvisioning>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPartnerPortalProvisioning<TData = Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPartnerPortalProvisioning>>,
+          TError,
+          Awaited<ReturnType<typeof listPartnerPortalProvisioning>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListPartnerPortalProvisioning<TData = Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List provisioning operations for the authenticated partner
+ */
+
+export function useListPartnerPortalProvisioning<TData = Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPartnerPortalProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListPartnerPortalProvisioningQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubmitPartnerProvisioningUrl = () => {
+
+
+
+
+  return `/api/control-tower/partner-portal/provisioning`
+}
+
+/**
+ * @summary Submit an idempotent customer onboarding operation
+ */
+export const submitPartnerProvisioning = async (provisioningInput: ProvisioningInput, options?: Parameters<typeof customFetch>[1]): Promise<ProvisioningDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProvisioningDetail>(getSubmitPartnerProvisioningUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(provisioningInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitPartnerProvisioningMutationKey = () => ['submitPartnerProvisioning'] as const;
+
+export const getSubmitPartnerProvisioningMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitPartnerProvisioning>>, TError,SubmitPartnerProvisioningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitPartnerProvisioning>>, TError,SubmitPartnerProvisioningMutationVariables, TContext> => {
+
+const mutationKey = getSubmitPartnerProvisioningMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitPartnerProvisioning>>, SubmitPartnerProvisioningMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitPartnerProvisioning(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitPartnerProvisioningMutationResult = NonNullable<Awaited<ReturnType<typeof submitPartnerProvisioning>>>
+    export type SubmitPartnerProvisioningMutationBody = BodyType<ProvisioningInput>
+    export type SubmitPartnerProvisioningMutationError = ErrorType<void>
+    export type SubmitPartnerProvisioningMutationVariables = {data: BodyType<ProvisioningInput>}
+
+    /**
+ * @summary Submit an idempotent customer onboarding operation
+ */
+export const useSubmitPartnerProvisioning = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitPartnerProvisioning>>, TError,SubmitPartnerProvisioningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitPartnerProvisioning>>,
+        TError,
+        SubmitPartnerProvisioningMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitPartnerProvisioningMutationOptions(options), queryClient);
+    }
+
+export const getGetPartnerPortalProvisioningUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/partner-portal/provisioning/${id}`
+}
+
+/**
+ * @summary Read a scoped provisioning operation and its history
+ */
+export const getPartnerPortalProvisioning = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ProvisioningDetail> => {
+
+  return customFetch<ProvisioningDetail>(getGetPartnerPortalProvisioningUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPartnerPortalProvisioningQueryKey = (id: string,) => {
+    return [
+    `/api/control-tower/partner-portal/provisioning/${id}`
+    ] as const;
+    }
+
+
+export const getGetPartnerPortalProvisioningQueryOptions = <TData = Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPartnerPortalProvisioningQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPartnerPortalProvisioning>>> = ({ signal }) => getPartnerPortalProvisioning(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPartnerPortalProvisioningQueryResult = NonNullable<Awaited<ReturnType<typeof getPartnerPortalProvisioning>>>
+export type GetPartnerPortalProvisioningQueryError = ErrorType<void>
+
+
+export function useGetPartnerPortalProvisioning<TData = Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError = ErrorType<void>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPartnerPortalProvisioning>>,
+          TError,
+          Awaited<ReturnType<typeof getPartnerPortalProvisioning>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPartnerPortalProvisioning<TData = Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPartnerPortalProvisioning>>,
+          TError,
+          Awaited<ReturnType<typeof getPartnerPortalProvisioning>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPartnerPortalProvisioning<TData = Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read a scoped provisioning operation and its history
+ */
+
+export function useGetPartnerPortalProvisioning<TData = Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPartnerPortalProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPartnerPortalProvisioningQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getTransitionPartnerPortalProvisioningUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/partner-portal/provisioning/${id}/transition`
+}
+
+/**
+ * @summary Retry or cancel an authorized provisioning operation
+ */
+export const transitionPartnerPortalProvisioning = async (id: string,
+    provisioningTransition: ProvisioningTransition, options?: Parameters<typeof customFetch>[1]): Promise<ProvisioningDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProvisioningDetail>(getTransitionPartnerPortalProvisioningUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(provisioningTransition)
+  }
+);}
+
+
+
+
+
+export const getTransitionPartnerPortalProvisioningMutationKey = () => ['transitionPartnerPortalProvisioning'] as const;
+
+export const getTransitionPartnerPortalProvisioningMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionPartnerPortalProvisioning>>, TError,TransitionPartnerPortalProvisioningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof transitionPartnerPortalProvisioning>>, TError,TransitionPartnerPortalProvisioningMutationVariables, TContext> => {
+
+const mutationKey = getTransitionPartnerPortalProvisioningMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof transitionPartnerPortalProvisioning>>, TransitionPartnerPortalProvisioningMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  transitionPartnerPortalProvisioning(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TransitionPartnerPortalProvisioningMutationResult = NonNullable<Awaited<ReturnType<typeof transitionPartnerPortalProvisioning>>>
+    export type TransitionPartnerPortalProvisioningMutationBody = BodyType<ProvisioningTransition>
+    export type TransitionPartnerPortalProvisioningMutationError = ErrorType<void>
+    export type TransitionPartnerPortalProvisioningMutationVariables = {id: string;data: BodyType<ProvisioningTransition>}
+
+    /**
+ * @summary Retry or cancel an authorized provisioning operation
+ */
+export const useTransitionPartnerPortalProvisioning = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionPartnerPortalProvisioning>>, TError,TransitionPartnerPortalProvisioningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof transitionPartnerPortalProvisioning>>,
+        TError,
+        TransitionPartnerPortalProvisioningMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTransitionPartnerPortalProvisioningMutationOptions(options), queryClient);
+    }
+
+export const getUpdatePartnerOnboardingTaskUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/partner-portal/tasks/${id}`
+}
+
+/**
+ * @summary Complete or reopen a partner-editable onboarding task
+ */
+export const updatePartnerOnboardingTask = async (id: string,
+    onboardingTaskUpdate: OnboardingTaskUpdate, options?: Parameters<typeof customFetch>[1]): Promise<OnboardingTask> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<OnboardingTask>(getUpdatePartnerOnboardingTaskUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(onboardingTaskUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdatePartnerOnboardingTaskMutationKey = () => ['updatePartnerOnboardingTask'] as const;
+
+export const getUpdatePartnerOnboardingTaskMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePartnerOnboardingTask>>, TError,UpdatePartnerOnboardingTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updatePartnerOnboardingTask>>, TError,UpdatePartnerOnboardingTaskMutationVariables, TContext> => {
+
+const mutationKey = getUpdatePartnerOnboardingTaskMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updatePartnerOnboardingTask>>, UpdatePartnerOnboardingTaskMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updatePartnerOnboardingTask(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdatePartnerOnboardingTaskMutationResult = NonNullable<Awaited<ReturnType<typeof updatePartnerOnboardingTask>>>
+    export type UpdatePartnerOnboardingTaskMutationBody = BodyType<OnboardingTaskUpdate>
+    export type UpdatePartnerOnboardingTaskMutationError = ErrorType<void>
+    export type UpdatePartnerOnboardingTaskMutationVariables = {id: string;data: BodyType<OnboardingTaskUpdate>}
+
+    /**
+ * @summary Complete or reopen a partner-editable onboarding task
+ */
+export const useUpdatePartnerOnboardingTask = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePartnerOnboardingTask>>, TError,UpdatePartnerOnboardingTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updatePartnerOnboardingTask>>,
+        TError,
+        UpdatePartnerOnboardingTaskMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdatePartnerOnboardingTaskMutationOptions(options), queryClient);
+    }
+
+export const getListControlTowerProvisioningUrl = (params?: ListControlTowerProvisioningParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/control-tower/provisioning?${stringifiedParams}` : `/api/control-tower/provisioning`
+}
+
+/**
+ * @summary Review provisioning operations across the ecosystem
+ */
+export const listControlTowerProvisioning = async (params?: ListControlTowerProvisioningParams, options?: Parameters<typeof customFetch>[1]): Promise<ProvisioningOperation[]> => {
+
+  return customFetch<ProvisioningOperation[]>(getListControlTowerProvisioningUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListControlTowerProvisioningQueryKey = (params?: ListControlTowerProvisioningParams,) => {
+    return [
+    `/api/control-tower/provisioning`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListControlTowerProvisioningQueryOptions = <TData = Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError = ErrorType<unknown>>(params?: ListControlTowerProvisioningParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListControlTowerProvisioningQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listControlTowerProvisioning>>> = ({ signal }) => listControlTowerProvisioning(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListControlTowerProvisioningQueryResult = NonNullable<Awaited<ReturnType<typeof listControlTowerProvisioning>>>
+export type ListControlTowerProvisioningQueryError = ErrorType<unknown>
+
+
+export function useListControlTowerProvisioning<TData = Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListControlTowerProvisioningParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerProvisioning>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerProvisioning>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerProvisioning<TData = Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError = ErrorType<unknown>>(
+ params?: ListControlTowerProvisioningParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerProvisioning>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerProvisioning>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerProvisioning<TData = Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError = ErrorType<unknown>>(
+ params?: ListControlTowerProvisioningParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Review provisioning operations across the ecosystem
+ */
+
+export function useListControlTowerProvisioning<TData = Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError = ErrorType<unknown>>(
+ params?: ListControlTowerProvisioningParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListControlTowerProvisioningQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetControlTowerProvisioningUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/provisioning/${id}`
+}
+
+/**
+ * @summary Read a provisioning operation and its customer history
+ */
+export const getControlTowerProvisioning = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ProvisioningDetail> => {
+
+  return customFetch<ProvisioningDetail>(getGetControlTowerProvisioningUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetControlTowerProvisioningQueryKey = (id: string,) => {
+    return [
+    `/api/control-tower/provisioning/${id}`
+    ] as const;
+    }
+
+
+export const getGetControlTowerProvisioningQueryOptions = <TData = Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetControlTowerProvisioningQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getControlTowerProvisioning>>> = ({ signal }) => getControlTowerProvisioning(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetControlTowerProvisioningQueryResult = NonNullable<Awaited<ReturnType<typeof getControlTowerProvisioning>>>
+export type GetControlTowerProvisioningQueryError = ErrorType<void>
+
+
+export function useGetControlTowerProvisioning<TData = Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError = ErrorType<void>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerProvisioning>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerProvisioning>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerProvisioning<TData = Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerProvisioning>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerProvisioning>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerProvisioning<TData = Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read a provisioning operation and its customer history
+ */
+
+export function useGetControlTowerProvisioning<TData = Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerProvisioning>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetControlTowerProvisioningQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getTransitionControlTowerProvisioningUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/provisioning/${id}/transition`
+}
+
+/**
+ * @summary Approve, reject, retry, suspend, or reactivate a provisioning operation
+ */
+export const transitionControlTowerProvisioning = async (id: string,
+    provisioningTransition: ProvisioningTransition, options?: Parameters<typeof customFetch>[1]): Promise<ProvisioningDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ProvisioningDetail>(getTransitionControlTowerProvisioningUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(provisioningTransition)
+  }
+);}
+
+
+
+
+
+export const getTransitionControlTowerProvisioningMutationKey = () => ['transitionControlTowerProvisioning'] as const;
+
+export const getTransitionControlTowerProvisioningMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionControlTowerProvisioning>>, TError,TransitionControlTowerProvisioningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof transitionControlTowerProvisioning>>, TError,TransitionControlTowerProvisioningMutationVariables, TContext> => {
+
+const mutationKey = getTransitionControlTowerProvisioningMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof transitionControlTowerProvisioning>>, TransitionControlTowerProvisioningMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  transitionControlTowerProvisioning(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TransitionControlTowerProvisioningMutationResult = NonNullable<Awaited<ReturnType<typeof transitionControlTowerProvisioning>>>
+    export type TransitionControlTowerProvisioningMutationBody = BodyType<ProvisioningTransition>
+    export type TransitionControlTowerProvisioningMutationError = ErrorType<void>
+    export type TransitionControlTowerProvisioningMutationVariables = {id: string;data: BodyType<ProvisioningTransition>}
+
+    /**
+ * @summary Approve, reject, retry, suspend, or reactivate a provisioning operation
+ */
+export const useTransitionControlTowerProvisioning = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionControlTowerProvisioning>>, TError,TransitionControlTowerProvisioningMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof transitionControlTowerProvisioning>>,
+        TError,
+        TransitionControlTowerProvisioningMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTransitionControlTowerProvisioningMutationOptions(options), queryClient);
+    }
+
+export const getUpdateControlTowerOnboardingTaskUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/provisioning/tasks/${id}`
+}
+
+/**
+ * @summary Resolve an onboarding task after verifiable administrative checks
+ */
+export const updateControlTowerOnboardingTask = async (id: string,
+    onboardingTaskUpdate: OnboardingTaskUpdate, options?: Parameters<typeof customFetch>[1]): Promise<OnboardingTask> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<OnboardingTask>(getUpdateControlTowerOnboardingTaskUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(onboardingTaskUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateControlTowerOnboardingTaskMutationKey = () => ['updateControlTowerOnboardingTask'] as const;
+
+export const getUpdateControlTowerOnboardingTaskMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerOnboardingTask>>, TError,UpdateControlTowerOnboardingTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerOnboardingTask>>, TError,UpdateControlTowerOnboardingTaskMutationVariables, TContext> => {
+
+const mutationKey = getUpdateControlTowerOnboardingTaskMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateControlTowerOnboardingTask>>, UpdateControlTowerOnboardingTaskMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateControlTowerOnboardingTask(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateControlTowerOnboardingTaskMutationResult = NonNullable<Awaited<ReturnType<typeof updateControlTowerOnboardingTask>>>
+    export type UpdateControlTowerOnboardingTaskMutationBody = BodyType<OnboardingTaskUpdate>
+    export type UpdateControlTowerOnboardingTaskMutationError = ErrorType<void>
+    export type UpdateControlTowerOnboardingTaskMutationVariables = {id: string;data: BodyType<OnboardingTaskUpdate>}
+
+    /**
+ * @summary Resolve an onboarding task after verifiable administrative checks
+ */
+export const useUpdateControlTowerOnboardingTask = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerOnboardingTask>>, TError,UpdateControlTowerOnboardingTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateControlTowerOnboardingTask>>,
+        TError,
+        UpdateControlTowerOnboardingTaskMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateControlTowerOnboardingTaskMutationOptions(options), queryClient);
+    }
+
+export const getGetControlTowerPartnerCatalogUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/partners/${id}/catalog`
+}
+
+/**
+ * @summary Read a partner's explicitly permitted product and module catalog
+ */
+export const getControlTowerPartnerCatalog = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<PartnerCatalogItem[]> => {
+
+  return customFetch<PartnerCatalogItem[]>(getGetControlTowerPartnerCatalogUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetControlTowerPartnerCatalogQueryKey = (id: string,) => {
+    return [
+    `/api/control-tower/partners/${id}/catalog`
+    ] as const;
+    }
+
+
+export const getGetControlTowerPartnerCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetControlTowerPartnerCatalogQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>> = ({ signal }) => getControlTowerPartnerCatalog(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetControlTowerPartnerCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>>
+export type GetControlTowerPartnerCatalogQueryError = ErrorType<unknown>
+
+
+export function useGetControlTowerPartnerCatalog<TData = Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerPartnerCatalog<TData = Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerPartnerCatalog<TData = Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read a partner's explicitly permitted product and module catalog
+ */
+
+export function useGetControlTowerPartnerCatalog<TData = Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetControlTowerPartnerCatalogQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateControlTowerPartnerCatalogUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/partners/${id}/catalog`
+}
+
+/**
+ * @summary Replace explicit product and module scope for a partner
+ */
+export const updateControlTowerPartnerCatalog = async (id: string,
+    partnerCatalogUpdate: PartnerCatalogUpdate, options?: Parameters<typeof customFetch>[1]): Promise<PartnerCatalogItem[]> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PartnerCatalogItem[]>(getUpdateControlTowerPartnerCatalogUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(partnerCatalogUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateControlTowerPartnerCatalogMutationKey = () => ['updateControlTowerPartnerCatalog'] as const;
+
+export const getUpdateControlTowerPartnerCatalogMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerPartnerCatalog>>, TError,UpdateControlTowerPartnerCatalogMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerPartnerCatalog>>, TError,UpdateControlTowerPartnerCatalogMutationVariables, TContext> => {
+
+const mutationKey = getUpdateControlTowerPartnerCatalogMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateControlTowerPartnerCatalog>>, UpdateControlTowerPartnerCatalogMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateControlTowerPartnerCatalog(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateControlTowerPartnerCatalogMutationResult = NonNullable<Awaited<ReturnType<typeof updateControlTowerPartnerCatalog>>>
+    export type UpdateControlTowerPartnerCatalogMutationBody = BodyType<PartnerCatalogUpdate>
+    export type UpdateControlTowerPartnerCatalogMutationError = ErrorType<unknown>
+    export type UpdateControlTowerPartnerCatalogMutationVariables = {id: string;data: BodyType<PartnerCatalogUpdate>}
+
+    /**
+ * @summary Replace explicit product and module scope for a partner
+ */
+export const useUpdateControlTowerPartnerCatalog = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerPartnerCatalog>>, TError,UpdateControlTowerPartnerCatalogMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateControlTowerPartnerCatalog>>,
+        TError,
+        UpdateControlTowerPartnerCatalogMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateControlTowerPartnerCatalogMutationOptions(options), queryClient);
+    }
+
+export const getGetControlTowerPartnerBrandingPolicyUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/partners/${id}/branding-policy`
+}
+
+/**
+ * @summary Read the effective inherited partner branding policy
+ */
+export const getControlTowerPartnerBrandingPolicy = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<PartnerBrandingPolicy> => {
+
+  return customFetch<PartnerBrandingPolicy>(getGetControlTowerPartnerBrandingPolicyUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetControlTowerPartnerBrandingPolicyQueryKey = (id: string,) => {
+    return [
+    `/api/control-tower/partners/${id}/branding-policy`
+    ] as const;
+    }
+
+
+export const getGetControlTowerPartnerBrandingPolicyQueryOptions = <TData = Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError = ErrorType<unknown>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetControlTowerPartnerBrandingPolicyQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>> = ({ signal }) => getControlTowerPartnerBrandingPolicy(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetControlTowerPartnerBrandingPolicyQueryResult = NonNullable<Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>>
+export type GetControlTowerPartnerBrandingPolicyQueryError = ErrorType<unknown>
+
+
+export function useGetControlTowerPartnerBrandingPolicy<TData = Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError = ErrorType<unknown>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerPartnerBrandingPolicy<TData = Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerPartnerBrandingPolicy<TData = Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read the effective inherited partner branding policy
+ */
+
+export function useGetControlTowerPartnerBrandingPolicy<TData = Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError = ErrorType<unknown>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerPartnerBrandingPolicy>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetControlTowerPartnerBrandingPolicyQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateControlTowerPartnerBrandingPolicyUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/partners/${id}/branding-policy`
+}
+
+/**
+ * @summary Set a partner branding policy no broader than its parent policy
+ */
+export const updateControlTowerPartnerBrandingPolicy = async (id: string,
+    partnerBrandingPolicy: PartnerBrandingPolicy, options?: Parameters<typeof customFetch>[1]): Promise<PartnerBrandingPolicy> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PartnerBrandingPolicy>(getUpdateControlTowerPartnerBrandingPolicyUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(partnerBrandingPolicy)
+  }
+);}
+
+
+
+
+
+export const getUpdateControlTowerPartnerBrandingPolicyMutationKey = () => ['updateControlTowerPartnerBrandingPolicy'] as const;
+
+export const getUpdateControlTowerPartnerBrandingPolicyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerPartnerBrandingPolicy>>, TError,UpdateControlTowerPartnerBrandingPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerPartnerBrandingPolicy>>, TError,UpdateControlTowerPartnerBrandingPolicyMutationVariables, TContext> => {
+
+const mutationKey = getUpdateControlTowerPartnerBrandingPolicyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateControlTowerPartnerBrandingPolicy>>, UpdateControlTowerPartnerBrandingPolicyMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateControlTowerPartnerBrandingPolicy(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateControlTowerPartnerBrandingPolicyMutationResult = NonNullable<Awaited<ReturnType<typeof updateControlTowerPartnerBrandingPolicy>>>
+    export type UpdateControlTowerPartnerBrandingPolicyMutationBody = BodyType<PartnerBrandingPolicy>
+    export type UpdateControlTowerPartnerBrandingPolicyMutationError = ErrorType<unknown>
+    export type UpdateControlTowerPartnerBrandingPolicyMutationVariables = {id: string;data: BodyType<PartnerBrandingPolicy>}
+
+    /**
+ * @summary Set a partner branding policy no broader than its parent policy
+ */
+export const useUpdateControlTowerPartnerBrandingPolicy = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerPartnerBrandingPolicy>>, TError,UpdateControlTowerPartnerBrandingPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateControlTowerPartnerBrandingPolicy>>,
+        TError,
+        UpdateControlTowerPartnerBrandingPolicyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateControlTowerPartnerBrandingPolicyMutationOptions(options), queryClient);
+    }
+
+export const getGetControlTowerBrandingPolicyUrl = () => {
+
+
+
+
+  return `/api/control-tower/branding-policy`
+}
+
+/**
+ * @summary Read the Super Admin's root branding policy
+ */
+export const getControlTowerBrandingPolicy = async ( options?: Parameters<typeof customFetch>[1]): Promise<PartnerBrandingPolicy> => {
+
+  return customFetch<PartnerBrandingPolicy>(getGetControlTowerBrandingPolicyUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetControlTowerBrandingPolicyQueryKey = () => {
+    return [
+    `/api/control-tower/branding-policy`
+    ] as const;
+    }
+
+
+export const getGetControlTowerBrandingPolicyQueryOptions = <TData = Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetControlTowerBrandingPolicyQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>> = ({ signal }) => getControlTowerBrandingPolicy({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetControlTowerBrandingPolicyQueryResult = NonNullable<Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>>
+export type GetControlTowerBrandingPolicyQueryError = ErrorType<unknown>
+
+
+export function useGetControlTowerBrandingPolicy<TData = Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerBrandingPolicy<TData = Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerBrandingPolicy<TData = Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read the Super Admin's root branding policy
+ */
+
+export function useGetControlTowerBrandingPolicy<TData = Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerBrandingPolicy>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetControlTowerBrandingPolicyQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateControlTowerBrandingPolicyUrl = () => {
+
+
+
+
+  return `/api/control-tower/branding-policy`
+}
+
+/**
+ * @summary Update the Super Admin's root branding constraints
+ */
+export const updateControlTowerBrandingPolicy = async (partnerBrandingPolicy: PartnerBrandingPolicy, options?: Parameters<typeof customFetch>[1]): Promise<PartnerBrandingPolicy> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PartnerBrandingPolicy>(getUpdateControlTowerBrandingPolicyUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(partnerBrandingPolicy)
+  }
+);}
+
+
+
+
+
+export const getUpdateControlTowerBrandingPolicyMutationKey = () => ['updateControlTowerBrandingPolicy'] as const;
+
+export const getUpdateControlTowerBrandingPolicyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerBrandingPolicy>>, TError,UpdateControlTowerBrandingPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerBrandingPolicy>>, TError,UpdateControlTowerBrandingPolicyMutationVariables, TContext> => {
+
+const mutationKey = getUpdateControlTowerBrandingPolicyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateControlTowerBrandingPolicy>>, UpdateControlTowerBrandingPolicyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateControlTowerBrandingPolicy(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateControlTowerBrandingPolicyMutationResult = NonNullable<Awaited<ReturnType<typeof updateControlTowerBrandingPolicy>>>
+    export type UpdateControlTowerBrandingPolicyMutationBody = BodyType<PartnerBrandingPolicy>
+    export type UpdateControlTowerBrandingPolicyMutationError = ErrorType<unknown>
+    export type UpdateControlTowerBrandingPolicyMutationVariables = {data: BodyType<PartnerBrandingPolicy>}
+
+    /**
+ * @summary Update the Super Admin's root branding constraints
+ */
+export const useUpdateControlTowerBrandingPolicy = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerBrandingPolicy>>, TError,UpdateControlTowerBrandingPolicyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateControlTowerBrandingPolicy>>,
+        TError,
+        UpdateControlTowerBrandingPolicyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateControlTowerBrandingPolicyMutationOptions(options), queryClient);
     }
 
 export const getListControlTowerRolesUrl = () => {

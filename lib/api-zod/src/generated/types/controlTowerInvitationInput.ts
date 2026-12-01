@@ -13,4 +13,6 @@ export interface ControlTowerInvitationInput {
      * @maxLength 80
      */
   roleKey: string;
+  /** @nullable */
+  partnerId?: string | null;
 }

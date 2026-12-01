@@ -11,6 +11,8 @@ export interface ControlTowerInvitation {
   id: string;
   email: string;
   roleKey: string;
+  /** @nullable */
+  partnerId: string | null;
   status: ControlTowerInvitationStatus;
   invitedByEmail: string;
   createdAt: Date;

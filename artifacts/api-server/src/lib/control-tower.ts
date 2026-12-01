@@ -1,5 +1,5 @@
 import { clerkClient, getAuth } from "@clerk/express";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Request, RequestHandler } from "express";
 import {
   controlTowerAuditEvents,
@@ -9,6 +9,7 @@ import {
   controlTowerModules,
   controlTowerProductModules,
   controlTowerProducts,
+  controlTowerPartners,
   controlTowerRoles,
   db,
 } from "@workspace/db";
@@ -24,6 +25,26 @@ export interface ControlTowerActor extends ControlTowerIdentity {
   roleKey: string;
   roleName: string;
   permissions: string[];
+  partnerId: string | null;
+}
+
+export function controlTowerPermissionDenial(
+  actor: Pick<ControlTowerActor, "partnerId" | "permissions">,
+  permission: string,
+): "scope" | "permission" | null {
+  const partnerPortalPermission = permission.startsWith("partner_portal:");
+  const isGlobalSuperAdmin =
+    !actor.partnerId && actor.permissions.includes("*");
+  if (
+    (actor.partnerId && !partnerPortalPermission) ||
+    (!actor.partnerId && partnerPortalPermission && !isGlobalSuperAdmin)
+  ) {
+    return "scope";
+  }
+  if (!actor.permissions.includes("*") && !actor.permissions.includes(permission)) {
+    return "permission";
+  }
+  return null;
 }
 
 const defaultProducts = [
@@ -172,6 +193,13 @@ const defaultRoles = [
     isSystem: false,
   },
   {
+    key: "partner_admin",
+    name: "Partner Administrator",
+    description: "Manage onboarding for the assigned partner and its downstream customers.",
+    permissions: ["partner_portal:read", "partner_portal:manage"],
+    isSystem: true,
+  },
+  {
     key: "auditor",
     name: "Auditor",
     description: "Read registry information and audit history.",
@@ -302,6 +330,7 @@ async function claimInitialAdmin(
         email: identity.email,
         displayName: identity.displayName,
         roleKey: "super_admin",
+        partnerId: null,
         status: "active",
       })
       .where(eq(controlTowerMemberships.id, existingByUserId.id));
@@ -365,6 +394,7 @@ async function claimInvitation(
     email: identity.email,
     displayName: identity.displayName,
     roleKey: invitation.roleKey,
+    partnerId: invitation.partnerId,
     status: "active",
   });
   await tx
@@ -400,8 +430,61 @@ export async function resolveControlTowerActor(
       roleKey: role.key,
       roleName: role.name,
       permissions: role.permissions,
+      partnerId: membership.partnerId,
     };
   });
+}
+
+type ControlTowerTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export async function getPartnerScopeIds(
+  tx: ControlTowerTransaction,
+  rootPartnerId: string,
+): Promise<string[]> {
+  const partners = await tx
+    .select({
+      id: controlTowerPartners.id,
+      parentPartnerId: controlTowerPartners.parentPartnerId,
+    })
+    .from(controlTowerPartners);
+  const children = new Map<string, string[]>();
+  for (const partner of partners) {
+    if (!partner.parentPartnerId) continue;
+    const siblings = children.get(partner.parentPartnerId) ?? [];
+    siblings.push(partner.id);
+    children.set(partner.parentPartnerId, siblings);
+  }
+  const scope = new Set<string>();
+  const queue = [rootPartnerId];
+  while (queue.length) {
+    const current = queue.shift()!;
+    if (scope.has(current)) continue;
+    scope.add(current);
+    queue.push(...(children.get(current) ?? []));
+  }
+  return [...scope];
+}
+
+export async function getPartnerAncestorIds(
+  tx: ControlTowerTransaction,
+  partnerId: string,
+): Promise<string[]> {
+  const partners = await tx
+    .select({
+      id: controlTowerPartners.id,
+      parentPartnerId: controlTowerPartners.parentPartnerId,
+    })
+    .from(controlTowerPartners);
+  const byId = new Map(partners.map((partner) => [partner.id, partner]));
+  const ancestors: string[] = [];
+  const visited = new Set<string>([partnerId]);
+  let current = byId.get(partnerId)?.parentPartnerId ?? null;
+  while (current && !visited.has(current)) {
+    visited.add(current);
+    ancestors.push(current);
+    current = byId.get(current)?.parentPartnerId ?? null;
+  }
+  return ancestors;
 }
 
 export function requireControlTowerPermission(
@@ -419,7 +502,29 @@ export function requireControlTowerPermission(
         res.status(403).json({ error: "Control Tower access has not been granted." });
         return;
       }
-      if (!actor.permissions.includes("*") && !actor.permissions.includes(permission)) {
+      const denial = controlTowerPermissionDenial(actor, permission);
+      if (denial === "scope") {
+        res.status(403).json({ error: "This Control Tower area is outside your assigned scope." });
+        return;
+      }
+      if (actor.partnerId && permission.startsWith("partner_portal:")) {
+        const scopeIds = await db.transaction(async (tx) => [
+          actor.partnerId!,
+          ...(await getPartnerAncestorIds(tx, actor.partnerId!)),
+        ]);
+        const partners = await db
+          .select({ id: controlTowerPartners.id, status: controlTowerPartners.status })
+          .from(controlTowerPartners)
+          .where(inArray(controlTowerPartners.id, scopeIds));
+        if (
+          partners.length !== scopeIds.length ||
+          partners.some((partner) => partner.status !== "active")
+        ) {
+          res.status(403).json({ error: "The assigned partner or a parent partner is suspended." });
+          return;
+        }
+      }
+      if (denial === "permission") {
         res.status(403).json({ error: "You do not have permission to perform this action." });
         return;
       }

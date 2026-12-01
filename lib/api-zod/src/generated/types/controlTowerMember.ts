@@ -15,6 +15,8 @@ export interface ControlTowerMember {
   displayName?: string | null;
   roleKey: string;
   roleName: string;
+  /** @nullable */
+  partnerId: string | null;
   status: ControlTowerMemberStatus;
   createdAt: Date;
   updatedAt: Date;

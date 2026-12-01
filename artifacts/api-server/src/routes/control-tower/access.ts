@@ -4,6 +4,7 @@ import {
   controlTowerAuditEvents,
   controlTowerInvitations,
   controlTowerMemberships,
+  controlTowerPartners,
   controlTowerRoles,
   db,
 } from "@workspace/db";
@@ -41,6 +42,12 @@ const knownPermissions = new Set([
   "registry:manage",
   "partners:manage",
   "customers:manage",
+  "partner_portal:read",
+  "partner_portal:manage",
+  "provisioning:read",
+  "provisioning:manage",
+  "partner_catalog:manage",
+  "branding:manage",
   "entitlements:read",
   "entitlements:manage",
   "access:manage",
@@ -73,6 +80,7 @@ function serializeInvitation(
     roleKey: invitation.roleKey,
     status: invitation.status,
     invitedByEmail: invitation.invitedByEmail,
+    partnerId: invitation.partnerId,
     createdAt: invitation.createdAt.toISOString(),
     acceptedAt: invitation.acceptedAt?.toISOString() ?? null,
   };
@@ -93,6 +101,7 @@ router.get("/control-tower/session", async (req, res): Promise<void> => {
       authorized: actor !== null,
       roleKey: actor?.roleKey ?? null,
       roleName: actor?.roleName ?? null,
+      partnerId: actor?.partnerId ?? null,
       permissions: actor?.permissions ?? [],
     }),
   );
@@ -231,6 +240,7 @@ router.get(
         displayName: controlTowerMemberships.displayName,
         roleKey: controlTowerRoles.key,
         roleName: controlTowerRoles.name,
+        partnerId: controlTowerMemberships.partnerId,
         status: controlTowerMemberships.status,
         createdAt: controlTowerMemberships.createdAt,
         updatedAt: controlTowerMemberships.updatedAt,
@@ -293,16 +303,42 @@ router.patch(
       res.status(403).json({ error: "Only a Super Admin can assign the Super Admin role." });
       return;
     }
-    if (parsed.data.roleKey) {
-      const [role] = await db
-        .select({ key: controlTowerRoles.key })
-        .from(controlTowerRoles)
-        .where(eq(controlTowerRoles.key, parsed.data.roleKey))
+    const [currentRole] = await db
+      .select()
+      .from(controlTowerRoles)
+      .where(eq(controlTowerRoles.key, parsed.data.roleKey ?? target.roleKey))
+      .limit(1);
+    if (!currentRole) {
+      res.status(400).json({ error: "The selected role does not exist." });
+      return;
+    }
+    const nextPartnerId =
+      parsed.data.partnerId === undefined
+        ? target.partnerId
+        : parsed.data.partnerId;
+    const partnerScoped = currentRole.permissions.some((permission) =>
+      permission.startsWith("partner_portal:"),
+    );
+    if (partnerScoped !== !!nextPartnerId) {
+      res.status(400).json({
+        error: "Partner portal roles require exactly one assigned partner scope.",
+      });
+      return;
+    }
+    if (nextPartnerId) {
+      const [partnerAccount] = await db
+        .select({ id: controlTowerPartners.id, status: controlTowerPartners.status })
+        .from(controlTowerPartners)
+        .where(eq(controlTowerPartners.id, nextPartnerId))
         .limit(1);
-      if (!role) {
-        res.status(400).json({ error: "The selected role does not exist." });
+      if (!partnerAccount || partnerAccount.status !== "active") {
+        res.status(400).json({ error: "The assigned partner must exist and be active." });
         return;
       }
+    }
+    if (currentRole.key === "super_admin" && nextPartnerId) {
+      res.status(400).json({ error: "Super Admin memberships cannot be partner-scoped." });
+      return;
     }
     const updated = await db.transaction(async (tx) => {
       const [member] = await tx
@@ -322,7 +358,11 @@ router.patch(
           "member",
           member.id,
           `Updated access for ${member.email}.`,
-          { roleKey: member.roleKey, status: member.status },
+          {
+            roleKey: member.roleKey,
+            partnerId: member.partnerId,
+            status: member.status,
+          },
         ),
       );
       return { member, role };
@@ -335,6 +375,7 @@ router.patch(
         displayName: updated.member.displayName,
         roleKey: updated.role.key,
         roleName: updated.role.name,
+        partnerId: updated.member.partnerId,
         status: updated.member.status,
         createdAt: updated.member.createdAt.toISOString(),
         updatedAt: updated.member.updatedAt.toISOString(),
@@ -392,6 +433,27 @@ router.post(
       res.status(400).json({ error: "The selected role does not exist." });
       return;
     }
+    const partnerScoped = role.permissions.some((permission) =>
+      permission.startsWith("partner_portal:"),
+    );
+    const partnerId = parsed.data.partnerId ?? null;
+    if (partnerScoped !== !!partnerId) {
+      res.status(400).json({
+        error: "Partner portal roles require exactly one assigned partner scope.",
+      });
+      return;
+    }
+    if (partnerId) {
+      const [partner] = await db
+        .select({ id: controlTowerPartners.id, status: controlTowerPartners.status })
+        .from(controlTowerPartners)
+        .where(eq(controlTowerPartners.id, partnerId))
+        .limit(1);
+      if (!partner || partner.status !== "active") {
+        res.status(400).json({ error: "The assigned partner must exist and be active." });
+        return;
+      }
+    }
     const [member] = await db
       .select()
       .from(controlTowerMemberships)
@@ -417,6 +479,7 @@ router.post(
             .update(controlTowerInvitations)
             .set({
               roleKey: role.key,
+              partnerId,
               status: "pending",
               invitedByUserId: actor.userId,
               invitedByEmail: actor.email,
@@ -429,6 +492,7 @@ router.post(
             .values({
               email,
               roleKey: role.key,
+              partnerId,
               invitedByUserId: actor.userId,
               invitedByEmail: actor.email,
             })
@@ -440,7 +504,7 @@ router.post(
           "invitation",
           created.id,
           "Created an access invitation.",
-          { roleKey: role.key },
+          { roleKey: role.key, partnerId },
         ),
       );
       return created;

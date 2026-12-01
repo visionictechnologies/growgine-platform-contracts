@@ -648,6 +648,391 @@ paths:
                 $ref: "#/components/schemas/ControlTowerCustomer"
         "404":
           description: Customer not found
+  /control-tower/customers/{id}/lifecycle:
+    patch:
+      operationId: transitionControlTowerCustomerLifecycle
+      tags: [control-tower]
+      summary: Suspend or reactivate a customer with an audit reason
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CustomerLifecycleAction" }
+      responses:
+        "200":
+          description: Customer lifecycle state updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ControlTowerCustomer" }
+        "409":
+          description: Invalid lifecycle state
+  /control-tower/partner-portal/summary:
+    get:
+      operationId: getPartnerPortalSummary
+      tags: [control-tower]
+      summary: Get partner-scoped customer onboarding metrics
+      responses:
+        "200":
+          description: Counts and customer capacity for the authenticated partner scope
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerPortalSummary" }
+  /control-tower/partner-portal/catalog:
+    get:
+      operationId: listPartnerPortalCatalog
+      tags: [control-tower]
+      summary: List products and modules permitted for the authenticated partner
+      responses:
+        "200":
+          description: Effective catalogue intersection across the partner hierarchy
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PartnerCatalogItem" }
+  /control-tower/partner-portal/customers:
+    get:
+      operationId: listPartnerPortalCustomers
+      tags: [control-tower]
+      summary: Search downstream customers in the authenticated partner scope
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string, maxLength: 160 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, inactive, suspended, any] }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - name: sortBy
+          in: query
+          schema: { type: string, enum: [organizationName, status, createdAt] }
+        - name: direction
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+      responses:
+        "200":
+          description: Page of scoped customers and onboarding progress
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerPortalCustomerPage" }
+  /control-tower/partner-portal/customers/{id}:
+    patch:
+      operationId: updatePartnerPortalCustomer
+      tags: [control-tower]
+      summary: Update scoped customer details, selections, or branding references
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerPortalCustomerUpdate" }
+      responses:
+        "200":
+          description: Updated customer and onboarding record
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisioningDetail" }
+        "404":
+          description: Customer not found in the authorized partner scope
+  /control-tower/partner-portal/provisioning:
+    get:
+      operationId: listPartnerPortalProvisioning
+      tags: [control-tower]
+      summary: List provisioning operations for the authenticated partner
+      responses:
+        "200":
+          description: Partner-scoped provisioning operations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProvisioningOperation" }
+    post:
+      operationId: submitPartnerProvisioning
+      tags: [control-tower]
+      summary: Submit an idempotent customer onboarding operation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProvisioningInput" }
+      responses:
+        "201":
+          description: Provisioning operation recorded; product access is not activated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisioningDetail" }
+        "200":
+          description: Previously submitted idempotent operation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisioningDetail" }
+        "409":
+          description: Duplicate customer or partner limit conflict
+  /control-tower/partner-portal/provisioning/{id}:
+    get:
+      operationId: getPartnerPortalProvisioning
+      tags: [control-tower]
+      summary: Read a scoped provisioning operation and its history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Operation, onboarding tasks and append-only transitions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisioningDetail" }
+        "404":
+          description: Operation not found in the authorized partner scope
+  /control-tower/partner-portal/provisioning/{id}/transition:
+    patch:
+      operationId: transitionPartnerPortalProvisioning
+      tags: [control-tower]
+      summary: Retry or cancel an authorized provisioning operation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProvisioningTransition" }
+      responses:
+        "200":
+          description: Updated operation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisioningDetail" }
+        "409":
+          description: Invalid state transition or stale version
+  /control-tower/partner-portal/tasks/{id}:
+    patch:
+      operationId: updatePartnerOnboardingTask
+      tags: [control-tower]
+      summary: Complete or reopen a partner-editable onboarding task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OnboardingTaskUpdate" }
+      responses:
+        "200":
+          description: Updated onboarding task
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnboardingTask" }
+        "404":
+          description: Task not found in the authorized partner scope
+  /control-tower/provisioning:
+    get:
+      operationId: listControlTowerProvisioning
+      tags: [control-tower]
+      summary: Review provisioning operations across the ecosystem
+      parameters:
+        - name: partnerId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Provisioning operations for authorized oversight
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ProvisioningOperation" }
+  /control-tower/provisioning/{id}:
+    get:
+      operationId: getControlTowerProvisioning
+      tags: [control-tower]
+      summary: Read a provisioning operation and its customer history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Provisioning operation detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisioningDetail" }
+        "404":
+          description: Provisioning operation not found
+  /control-tower/provisioning/{id}/transition:
+    patch:
+      operationId: transitionControlTowerProvisioning
+      tags: [control-tower]
+      summary: Approve, reject, retry, suspend, or reactivate a provisioning operation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProvisioningTransition" }
+      responses:
+        "200":
+          description: Updated operation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProvisioningDetail" }
+        "409":
+          description: Invalid state transition or stale version
+  /control-tower/provisioning/tasks/{id}:
+    patch:
+      operationId: updateControlTowerOnboardingTask
+      tags: [control-tower]
+      summary: Resolve an onboarding task after verifiable administrative checks
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OnboardingTaskUpdate" }
+      responses:
+        "200":
+          description: Updated onboarding task
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OnboardingTask" }
+        "409":
+          description: Required entitlement or product integration evidence is missing
+  /control-tower/partners/{id}/catalog:
+    get:
+      operationId: getControlTowerPartnerCatalog
+      tags: [control-tower]
+      summary: Read a partner's explicitly permitted product and module catalog
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Partner catalog entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PartnerCatalogItem" }
+    put:
+      operationId: updateControlTowerPartnerCatalog
+      tags: [control-tower]
+      summary: Replace explicit product and module scope for a partner
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerCatalogUpdate" }
+      responses:
+        "200":
+          description: Updated permitted catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PartnerCatalogItem" }
+  /control-tower/partners/{id}/branding-policy:
+    get:
+      operationId: getControlTowerPartnerBrandingPolicy
+      tags: [control-tower]
+      summary: Read the effective inherited partner branding policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Effective Super Admin and parent-constrained policy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerBrandingPolicy" }
+    put:
+      operationId: updateControlTowerPartnerBrandingPolicy
+      tags: [control-tower]
+      summary: Set a partner branding policy no broader than its parent policy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerBrandingPolicy" }
+      responses:
+        "200":
+          description: Saved policy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerBrandingPolicy" }
+  /control-tower/branding-policy:
+    get:
+      operationId: getControlTowerBrandingPolicy
+      tags: [control-tower]
+      summary: Read the Super Admin's root branding policy
+      responses:
+        "200":
+          description: Root policy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerBrandingPolicy" }
+    put:
+      operationId: updateControlTowerBrandingPolicy
+      tags: [control-tower]
+      summary: Update the Super Admin's root branding constraints
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PartnerBrandingPolicy" }
+      responses:
+        "200":
+          description: Saved root policy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PartnerBrandingPolicy" }
   /control-tower/roles:
     get:
       operationId: listControlTowerRoles
@@ -822,10 +1207,11 @@ components:
         authorized: { type: boolean }
         roleKey: { type: ["string", "null"] }
         roleName: { type: ["string", "null"] }
+        partnerId: { type: ["string", "null"], format: uuid }
         permissions:
           type: array
           items: { type: string }
-      required: [userId, email, authorized, permissions]
+      required: [userId, email, authorized, permissions, partnerId]
     ControlTowerActivity:
       type: object
       properties:
@@ -1226,7 +1612,7 @@ components:
         partnerId: { type: ["string", "null"], format: uuid }
         customerType: { type: string }
         notes: { type: ["string", "null"] }
-        status: { type: string, enum: [active, suspended] }
+        status: { type: string, enum: [active, inactive, suspended] }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
       required: [id, organizationName, customerType, status, createdAt, updatedAt]
@@ -1239,7 +1625,7 @@ components:
         partnerId: { type: ["string", "null"], format: uuid }
         customerType: { type: string, minLength: 1, maxLength: 80 }
         notes: { type: ["string", "null"], maxLength: 2000 }
-        status: { type: string, enum: [active, suspended] }
+        status: { type: string, enum: [active, inactive, suspended] }
       required: [organizationName, status]
     ControlTowerCustomerUpdate:
       type: object
@@ -1250,7 +1636,13 @@ components:
         partnerId: { type: ["string", "null"], format: uuid }
         customerType: { type: string, minLength: 1, maxLength: 80 }
         notes: { type: ["string", "null"], maxLength: 2000 }
-        status: { type: string, enum: [active, suspended] }
+        status: { type: string, enum: [active, inactive, suspended] }
+    CustomerLifecycleAction:
+      type: object
+      properties:
+        action: { type: string, enum: [suspend, reactivate] }
+        reason: { type: string, minLength: 3, maxLength: 1000 }
+      required: [action, reason]
     ControlTowerRole:
       type: object
       properties:
@@ -1291,14 +1683,16 @@ components:
         displayName: { type: ["string", "null"] }
         roleKey: { type: string }
         roleName: { type: string }
+        partnerId: { type: ["string", "null"], format: uuid }
         status: { type: string, enum: [active, suspended] }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
-      required: [id, userId, email, roleKey, roleName, status, createdAt, updatedAt]
+      required: [id, userId, email, roleKey, roleName, partnerId, status, createdAt, updatedAt]
     ControlTowerMemberUpdate:
       type: object
       properties:
         roleKey: { type: string, minLength: 2, maxLength: 80 }
+        partnerId: { type: ["string", "null"], format: uuid }
         status: { type: string, enum: [active, suspended] }
     ControlTowerInvitation:
       type: object
@@ -1306,19 +1700,315 @@ components:
         id: { type: string, format: uuid }
         email: { type: string, format: email }
         roleKey: { type: string }
+        partnerId: { type: ["string", "null"], format: uuid }
         status: { type: string, enum: [pending, accepted, revoked, expired] }
         invitedByEmail: { type: string, format: email }
         createdAt: { type: string, format: date-time }
         acceptedAt: { type: ["string", "null"], format: date-time }
-      required: [id, email, roleKey, status, invitedByEmail, createdAt]
+      required: [id, email, roleKey, partnerId, status, invitedByEmail, createdAt]
     ControlTowerInvitationInput:
       type: object
       properties:
         email: { type: string, format: email }
         roleKey: { type: string, minLength: 2, maxLength: 80 }
+        partnerId: { type: ["string", "null"], format: uuid }
       required: [email, roleKey]
     ControlTowerInvitationUpdate:
       type: object
       properties:
         status: { type: string, enum: [revoked] }
+    PartnerBrandingPolicy:
+      type: object
+      properties:
+        allowWhiteLabel: { type: boolean }
+        allowSubdomain: { type: boolean }
+        allowedSubdomainSuffixes:
+          type: array
+          items: { type: string, maxLength: 253 }
+        allowCustomDomainRequests: { type: boolean }
+        allowedPrimaryColors:
+          type: array
+          items: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+        allowedSecondaryColors:
+          type: array
+          items: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+      required:
+        [allowWhiteLabel, allowSubdomain, allowedSubdomainSuffixes, allowCustomDomainRequests, allowedPrimaryColors, allowedSecondaryColors]
+    PartnerCatalogItem:
+      type: object
+      properties:
+        id: { type: ["string", "null"], format: uuid }
+        productId: { type: string, format: uuid }
+        productKey: { type: string }
+        productName: { type: string }
+        productDescription: { type: ["string", "null"] }
+        moduleId: { type: ["string", "null"], format: uuid }
+        moduleKey: { type: ["string", "null"] }
+        moduleName: { type: ["string", "null"] }
+        moduleDescription: { type: ["string", "null"] }
+        submoduleId: { type: ["string", "null"], format: uuid }
+        submoduleKey: { type: ["string", "null"] }
+        submoduleName: { type: ["string", "null"] }
+        submoduleDescription: { type: ["string", "null"] }
+        dependencies:
+          type: array
+          items: { type: string }
+        status: { type: string, enum: [active, inactive] }
+        available: { type: boolean }
+        unavailableReason: { type: ["string", "null"] }
+      required: [productId, productKey, productName, dependencies, status, available, unavailableReason]
+    PartnerCatalogEntryInput:
+      type: object
+      properties:
+        productId: { type: string, format: uuid }
+        moduleId: { type: ["string", "null"], format: uuid }
+        submoduleId: { type: ["string", "null"], format: uuid }
+        status: { type: string, enum: [active, inactive] }
+      required: [productId, status]
+    PartnerCatalogUpdate:
+      type: object
+      properties:
+        entries:
+          type: array
+          maxItems: 500
+          items: { $ref: "#/components/schemas/PartnerCatalogEntryInput" }
+      required: [entries]
+    PartnerPortalSummary:
+      type: object
+      properties:
+        partnerId: { type: string, format: uuid }
+        partnerName: { type: string }
+        totalCustomers: { type: integer }
+        activeCustomers: { type: integer }
+        inactiveCustomers: { type: integer }
+        onboardingCustomers: { type: integer }
+        suspendedCustomers: { type: integer }
+        failedProvisioning: { type: integer }
+        customerLimit: { type: ["integer", "null"] }
+        availableCapacity: { type: ["integer", "null"] }
+        brandingPolicy: { $ref: "#/components/schemas/PartnerBrandingPolicy" }
+        recentOperations:
+          type: array
+          items: { $ref: "#/components/schemas/ProvisioningOperation" }
+      required: [partnerId, partnerName, totalCustomers, activeCustomers, inactiveCustomers, onboardingCustomers, suspendedCustomers, failedProvisioning, brandingPolicy, recentOperations]
+    PartnerPortalCustomer:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        organizationName: { type: string }
+        contactName: { type: ["string", "null"] }
+        contactEmail: { type: ["string", "null"], format: email }
+        partnerId: { type: ["string", "null"], format: uuid }
+        customerType: { type: string }
+        status: { type: string, enum: [active, inactive, suspended] }
+        onboardingStatus: { type: ["string", "null"] }
+        progressPercent: { type: integer, minimum: 0, maximum: 100 }
+        operationallyActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, organizationName, customerType, status, progressPercent, operationallyActive, createdAt, updatedAt]
+    PartnerPortalCustomerPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/PartnerPortalCustomer" }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+      required: [items, page, pageSize, total]
+    PartnerPortalCustomerUpdate:
+      type: object
+      properties:
+        organizationName: { type: string, minLength: 2, maxLength: 160 }
+        legalName: { type: ["string", "null"], maxLength: 200 }
+        industry: { type: ["string", "null"], maxLength: 120 }
+        contactName: { type: string, minLength: 2, maxLength: 160 }
+        contactEmail: { type: string, format: email }
+        contactPhone: { type: ["string", "null"], maxLength: 40 }
+        country: { type: string, minLength: 2, maxLength: 80 }
+        state: { type: ["string", "null"], maxLength: 120 }
+        city: { type: string, minLength: 1, maxLength: 120 }
+        businessAddress: { type: ["string", "null"], maxLength: 1000 }
+        customerType: { type: string, minLength: 1, maxLength: 80 }
+        expectedUserCount: { type: ["integer", "null"], minimum: 1, maximum: 1000000 }
+        expectedBranchCount: { type: ["integer", "null"], minimum: 1, maximum: 1000000 }
+        administratorName: { type: ["string", "null"], maxLength: 160 }
+        administratorEmail: { type: ["string", "null"], format: email }
+        onboardingNotes: { type: ["string", "null"], maxLength: 2000 }
+        customerLogoReference: { type: ["string", "null"], maxLength: 1000 }
+        brandName: { type: ["string", "null"], maxLength: 160 }
+        primaryColor: { type: ["string", "null"], pattern: "^#[0-9A-Fa-f]{6}$" }
+        secondaryColor: { type: ["string", "null"], pattern: "^#[0-9A-Fa-f]{6}$" }
+        faviconReference: { type: ["string", "null"], maxLength: 1000 }
+        preferredSubdomain: { type: ["string", "null"], maxLength: 253 }
+        customDomainRequest: { type: ["string", "null"], maxLength: 253 }
+        whiteLabelEnabled: { type: boolean }
+        selections:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            properties:
+              productId: { type: string, format: uuid }
+              moduleId: { type: ["string", "null"], format: uuid }
+              submoduleId: { type: ["string", "null"], format: uuid }
+            required: [productId]
+    ProvisioningInput:
+      type: object
+      properties:
+        idempotencyKey: { type: string, minLength: 8, maxLength: 160 }
+        organizationName: { type: string, minLength: 2, maxLength: 160 }
+        legalName: { type: ["string", "null"], maxLength: 200 }
+        industry: { type: ["string", "null"], maxLength: 120 }
+        contactName: { type: string, minLength: 2, maxLength: 160 }
+        contactEmail: { type: string, format: email }
+        contactPhone: { type: ["string", "null"], maxLength: 40 }
+        country: { type: string, minLength: 2, maxLength: 80 }
+        state: { type: ["string", "null"], maxLength: 120 }
+        city: { type: string, minLength: 1, maxLength: 120 }
+        businessAddress: { type: ["string", "null"], maxLength: 1000 }
+        customerType: { type: string, minLength: 1, maxLength: 80 }
+        selections:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            properties:
+              productId: { type: string, format: uuid }
+              moduleId: { type: ["string", "null"], format: uuid }
+              submoduleId: { type: ["string", "null"], format: uuid }
+            required: [productId]
+        brandName: { type: ["string", "null"], maxLength: 160 }
+        primaryColor: { type: ["string", "null"], pattern: "^#[0-9A-Fa-f]{6}$" }
+        secondaryColor: { type: ["string", "null"], pattern: "^#[0-9A-Fa-f]{6}$" }
+        customerLogoReference: { type: ["string", "null"], maxLength: 1000 }
+        faviconReference: { type: ["string", "null"], maxLength: 1000 }
+        preferredSubdomain: { type: ["string", "null"], maxLength: 253 }
+        customDomainRequest: { type: ["string", "null"], maxLength: 253 }
+        whiteLabelEnabled: { type: boolean }
+        expectedUserCount: { type: ["integer", "null"], minimum: 1, maximum: 1000000 }
+        expectedBranchCount: { type: ["integer", "null"], minimum: 1, maximum: 1000000 }
+        administratorName: { type: ["string", "null"], maxLength: 160 }
+        administratorEmail: { type: ["string", "null"], format: email }
+        onboardingNotes: { type: ["string", "null"], maxLength: 2000 }
+      required: [idempotencyKey, organizationName, contactName, contactEmail, country, city, customerType, selections, whiteLabelEnabled]
+    ProvisioningOperation:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        idempotencyKey: { type: string }
+        partnerId: { type: ["string", "null"], format: uuid }
+        customerId: { type: ["string", "null"], format: uuid }
+        customerName: { type: ["string", "null"] }
+        status: { type: string, enum: [submitted, validating, approved, provisioning, provisioned, pending_entitlement, pending_configuration, failed, suspended, cancelled, rejected] }
+        attemptCount: { type: integer }
+        transitionVersion: { type: integer }
+        lastError: { type: ["string", "null"] }
+        suspensionAuthority: { type: ["string", "null"], enum: [super_admin, partner, null] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, idempotencyKey, status, attemptCount, transitionVersion, createdAt, updatedAt]
+    ProvisioningTransition:
+      type: object
+      properties:
+        action: { type: string, enum: [approve, reject, retry, cancel, suspend, reactivate] }
+        expectedVersion: { type: integer, minimum: 1 }
+        reason: { type: string, minLength: 3, maxLength: 1000 }
+      required: [action, expectedVersion, reason]
+    ProvisioningEvent:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        action: { type: string }
+        fromStatus: { type: ["string", "null"] }
+        toStatus: { type: string }
+        reason: { type: string }
+        actorEmail: { type: string, format: email }
+        actorRoleKey: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, action, toStatus, reason, actorEmail, actorRoleKey, createdAt]
+    OnboardingTask:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        customerId: { type: string, format: uuid }
+        taskKey: { type: string }
+        label: { type: string }
+        status: { type: string, enum: [pending, completed, skipped] }
+        required: { type: boolean }
+        completedByEmail: { type: ["string", "null"], format: email }
+        completedAt: { type: ["string", "null"], format: date-time }
+      required: [id, customerId, taskKey, label, status, required]
+    OnboardingTaskUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [completed, pending, skipped] }
+        reason: { type: string, minLength: 3, maxLength: 1000 }
+      required: [status, reason]
+    ProvisioningDetail:
+      type: object
+      properties:
+        operation: { $ref: "#/components/schemas/ProvisioningOperation" }
+        customer:
+          oneOf:
+            - $ref: "#/components/schemas/ControlTowerCustomer"
+            - type: "null"
+        profile:
+          oneOf:
+            - $ref: "#/components/schemas/CustomerOnboardingProfile"
+            - type: "null"
+        selections:
+          type: array
+          items: { $ref: "#/components/schemas/CustomerProductSelection" }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/ProvisioningEvent" }
+        tasks:
+          type: array
+          items: { $ref: "#/components/schemas/OnboardingTask" }
+        progressPercent: { type: integer, minimum: 0, maximum: 100 }
+        operationallyActive: { type: boolean }
+      required: [operation, customer, profile, selections, events, tasks, progressPercent, operationallyActive]
+    CustomerOnboardingProfile:
+      type: object
+      properties:
+        legalName: { type: ["string", "null"] }
+        industry: { type: ["string", "null"] }
+        contactPhone: { type: ["string", "null"] }
+        country: { type: ["string", "null"] }
+        state: { type: ["string", "null"] }
+        city: { type: ["string", "null"] }
+        businessAddress: { type: ["string", "null"] }
+        expectedUserCount: { type: ["integer", "null"] }
+        expectedBranchCount: { type: ["integer", "null"] }
+        administratorName: { type: ["string", "null"] }
+        administratorEmail: { type: ["string", "null"], format: email }
+        onboardingNotes: { type: ["string", "null"] }
+        customerLogoReference: { type: ["string", "null"] }
+        brandName: { type: ["string", "null"] }
+        primaryColor: { type: ["string", "null"] }
+        secondaryColor: { type: ["string", "null"] }
+        faviconReference: { type: ["string", "null"] }
+        preferredSubdomain: { type: ["string", "null"] }
+        customDomainRequest: { type: ["string", "null"] }
+        customDomainStatus: { type: string }
+        whiteLabelEnabled: { type: boolean }
+      required: [customDomainStatus, whiteLabelEnabled]
+    CustomerProductSelection:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        productName: { type: string }
+        moduleId: { type: ["string", "null"], format: uuid }
+        moduleName: { type: ["string", "null"] }
+        submoduleId: { type: ["string", "null"], format: uuid }
+        submoduleName: { type: ["string", "null"] }
+        status: { type: string }
+        isCurrent: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, productId, productName, status, isCurrent, createdAt]
 
