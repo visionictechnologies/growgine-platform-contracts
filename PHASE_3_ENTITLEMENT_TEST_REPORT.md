@@ -4,7 +4,7 @@
 
 **Status: partial implementation; not a Phase 3 exit approval.**
 
-The Control Tower entitlement resolver and policy helpers have 20 passing unit tests. The full workspace typecheck and production build passed when run with the required `PORT` and `BASE_PATH` environment values. The additive schema has not been applied to the development database, so database-backed API behavior, transactional audit persistence, authenticated role enforcement, and real concurrency remain unverified.
+The Control Tower entitlement resolver and policy helpers have 20 passing unit tests. The full workspace typecheck and production build passed when run with the required `PORT` and `BASE_PATH` environment values. The additive schema is applied to development and table/column presence was verified. Database-backed API behavior, transactional audit persistence, authenticated role enforcement, and real concurrency remain unverified.
 
 Growgine AI subscription compatibility was not tested because its repository source was unavailable during this implementation. No subscription data or product repository was changed.
 
@@ -52,4 +52,4 @@ Result: **20 passed, 0 failed.**
 
 ## Required next gate
 
-Review the additive development-only schema impact in `DATABASE_DESIGN.md` and approve it before the development schema push. Then run authenticated API and UI checks against the migrated development database. No production migration or production data change is included.
+Run authenticated API and UI checks against the migrated development database. No production migration or production data change is included.

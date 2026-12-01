@@ -12,7 +12,7 @@ This index preserves the source wording in those files and summarizes how it app
 
 ## Current product facts
 
-- **Growgine Control Tower:** Separate ecosystem control-plane application with its Phase 1 foundation and a partial Phase 3 entitlement control plane in code. New Phase 3 schema changes await development migration approval.
+- **Growgine Control Tower:** Separate ecosystem control-plane application with its Phase 1 foundation and a partial Phase 3 entitlement control plane. The additive Phase 3 schema is applied to development after approval; authenticated end-to-end checks remain pending.
 - **Growgine AI:** Existing product. The user designated its current subscription system as source of truth until a reviewed and approved change. Prior Phase 0 repository findings remain historical; the source repository could not be accessed during this Phase 3 implementation. Its product database, identity, and subscription behavior remain independently owned.
 - **Ashraya BuildOS:** Existing construction product with public source audited. Its product database, identity, and domain behavior remain independently owned. A source audit does not prove live service/API access.
 - **Growdine:** The user confirmed that its private GitHub repository is empty and the application has not been created. Restaurant/Pooja domains in the original directive are future scope, not current code or integration data.

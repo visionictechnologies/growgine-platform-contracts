@@ -29,7 +29,7 @@ The Control Tower is a separate control-plane application. Growgine AI and Ashra
 - Current partner/customer directory access is internal and permission-gated, but a complete partner/customer tenant hierarchy and row-level delegated isolation do not exist.
 - The resolver currently protects Control Tower decisions only; product APIs and AI tools do not call it, so it is not product-side enforcement.
 - Expiry dates deny access at resolution time, but a scheduled worker that records an explicit expiry event is not implemented.
-- Phase 3 tables/columns are defined in code but not applied to development; the authenticated database-backed routes must not be treated as verified until owner approval and migration.
+- Phase 3 tables/columns are applied to development after approval; authenticated database-backed routes must not be treated as verified until their signed-in checks pass.
 - Mutable account tier/type eligibility is checked at grant issuance and pinned; later label changes do not silently remove access.
 - Audit append-only behavior is an application API rule, not a claim that a database administrator cannot alter underlying storage.
 - Rate limiting, suspicious-login alerts, export/deletion workflows, retention controls, incident response, penetration tests, and independent privacy/legal review are not complete.

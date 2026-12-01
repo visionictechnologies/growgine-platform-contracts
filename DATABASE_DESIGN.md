@@ -47,11 +47,11 @@ This schema still does **not** model provisioned customer tenants, branches, sub
 - Application writes that need audit entries use database transactions.
 - Module and submodule dependency cycles, product references, and partner parent cycles are validated by application routes.
 - Audit events are append-only through the application API; direct database authority and retention controls have not been reviewed.
-- The Phase 3 schema definitions are additive but **have not been pushed to the development database**. They require owner approval after reviewing the exact impact below. No product data, customer data, or production schema was changed.
+- The Phase 3 schema definitions were pushed to the development database after owner approval. Table/column presence was verified through PostgreSQL metadata. No product data, customer data, or production schema was changed.
 
-### Proposed development schema impact
+### Applied development schema impact
 
-Create six tables: `control_tower_submodules`, `control_tower_plans`, `control_tower_plan_versions`, `control_tower_plan_items`, `control_tower_entitlement_grants`, and `control_tower_entitlement_events`. Add `tier` to `control_tower_partners` and `customer_type` to `control_tower_customers`, plus indexes, foreign keys, uniqueness checks, and scope checks. The change is additive; it does not copy or modify existing subscription data. No production migration is included.
+Six tables were created: `control_tower_submodules`, `control_tower_plans`, `control_tower_plan_versions`, `control_tower_plan_items`, `control_tower_entitlement_grants`, and `control_tower_entitlement_events`. `tier` was added to `control_tower_partners` and `customer_type` to `control_tower_customers`, plus indexes, foreign keys, uniqueness checks, and scope checks. The change was additive; it did not copy or modify existing subscription data. No production migration was performed.
 
 ## Future tenant design constraints
 

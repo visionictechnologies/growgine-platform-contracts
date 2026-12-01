@@ -9,7 +9,7 @@ This matrix maps every section of the small-core-team extension to the original 
 - `/api/healthz` returned HTTP 200.
 - Unauthenticated requests to Control Tower overview, partners, and customers returned HTTP 401.
 - Public sign-in/sign-up pages rendered in preview. The preview browser had no signed-in session, so authenticated dashboard, CRUD, bootstrap, invitation-claim, and role-specific UI behavior were **not** verified end to end.
-- Development schema push and initial schema setup were performed in the development environment. No production migration or product database change was performed.
+- Initial and Phase 3 schema pushes were performed in the development environment after approval. Metadata checks confirmed the Phase 3 tables and account columns. No production migration or product database change was performed.
 - No live product API, production database, email delivery, payment provider, backup restoration, load test, or production deployment was verified.
 
 ## Extension sections
@@ -55,11 +55,11 @@ This matrix maps every section of the small-core-team extension to the original 
 
 ## Phase 3 entitlement implementation status
 
-**Implemented in code, not yet applied to the development database:** draft/versioned plans; product/module/submodule plan items; allowlists and limits; approval/retirement; direct and plan-based partner/customer grants; scheduled and time-bounded access; audit/history; suspend/reactivate/revoke with optimistic versioning; access resolution; role-gated plan/entitlement UI; and partner customer-count enforcement.
+**Implemented in code and applied to the development database:** draft/versioned plans; product/module/submodule plan items; allowlists and limits; approval/retirement; direct and plan-based partner/customer grants; scheduled and time-bounded access; audit/history; suspend/reactivate/revoke with optimistic versioning; access resolution; role-gated plan/entitlement UI; and partner customer-count enforcement.
 
 **Verified:** OpenAPI code generation; full workspace typecheck/build; 20 pure resolver/policy tests, including expiration, suspension, tenant isolation, dependencies, partner authority, plan eligibility pinning, customer limits, version retirement, concurrency, and terminal revocation.
 
-**Not verified:** authenticated DB-backed CRUD and authorization denial cases, transactional event persistence, live expiration job/history, multi-user database race tests, product API/tool enforcement, or Growgine AI subscription compatibility. The additive development schema is awaiting owner approval; no migration was run. No commercial settings or billing authority were selected.
+**Not verified:** authenticated DB-backed CRUD and authorization denial cases, transactional event persistence, live expiration job/history, multi-user database race tests, product API/tool enforcement, or Growgine AI subscription compatibility. No commercial settings or billing authority were selected.
 
 ## Status maintenance
 

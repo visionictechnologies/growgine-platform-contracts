@@ -29,7 +29,7 @@ Protected data routes require a verified signed-in identity and database-backed 
 - `GET /control-tower/entitlements/resolve` evaluates a Control Tower decision, but does not itself integrate with or enforce Growgine AI/BuildOS product API or AI tool access.
 - Partner-sourced customer grants fail closed until a verified partner identity and tenant-scoped authorization context are implemented.
 - Expiry is computed from the stored time window and immediately denies access at resolution time. Automated persistence of an expiry event is not implemented.
-- The new API/schema code is not usable against the current development database until the owner approves and applies the additive schema change described in [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
+- The additive schema described in [DATABASE_DESIGN.md](DATABASE_DESIGN.md) is applied to development after approval. Authenticated database-backed API behavior remains unverified.
 
 ## Integration boundary
 

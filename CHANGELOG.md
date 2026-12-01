@@ -18,5 +18,5 @@ This log records verified project milestones; it is not a claim that the Control
 
 ### Not verified / not included
 - Authenticated dashboard/CRUD walkthrough, live product API integration, production migration/deployment, billing, email delivery, tenant provisioning/isolation, backup restore, or scale tests.
-- Phase 3 additive schema has not been applied to the development database; authenticated database-backed API enforcement and transactional history are not yet verified. Product API/tool adapters and explicit automated expiry history remain outstanding.
+- Phase 3 additive schema was applied to the development database after approval; authenticated database-backed API enforcement and transactional history are not yet verified. Product API/tool adapters and explicit automated expiry history remain outstanding.
 - Growdine remains planned and unimplemented.
