@@ -1,9 +1,11 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   controlTowerAuditEvents,
   controlTowerCustomers,
+  controlTowerEntitlementGrants,
   controlTowerPartners,
+  controlTowerPlanVersions,
   db,
 } from "@workspace/db";
 import {
@@ -25,6 +27,10 @@ import {
   createControlTowerAuditEvent,
   requireControlTowerPermission,
 } from "../../lib/control-tower";
+import {
+  getGrantEffectiveStatus,
+  hasReachedCustomerLimit,
+} from "../../lib/entitlements";
 
 const router: IRouter = Router();
 
@@ -66,6 +72,65 @@ async function validParentChain(
     cursor = parent.parentPartnerId;
   }
   return true;
+}
+
+async function assertPartnerCustomerCapacity(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  partnerId: string,
+) {
+  const [partner] = await tx
+    .select({ id: controlTowerPartners.id, status: controlTowerPartners.status })
+    .from(controlTowerPartners)
+    .where(eq(controlTowerPartners.id, partnerId))
+    .for("update")
+    .limit(1);
+  if (!partner) throw new Error("The selected partner does not exist.");
+  if (partner.status !== "active") {
+    throw new Error("A suspended partner cannot receive new customer accounts.");
+  }
+  const grants = await tx
+    .select()
+    .from(controlTowerEntitlementGrants)
+    .where(eq(controlTowerEntitlementGrants.partnerId, partnerId));
+  const activeGrants = grants.filter(
+    (grant) =>
+      grant.planVersionId &&
+      getGrantEffectiveStatus(grant) === "active",
+  );
+  const versionIds = [
+    ...new Set(
+      activeGrants
+        .map((grant) => grant.planVersionId)
+        .filter((id): id is string => !!id),
+    ),
+  ];
+  const versions = versionIds.length
+    ? await tx
+        .select({
+          id: controlTowerPlanVersions.id,
+          customerLimit: controlTowerPlanVersions.customerLimit,
+          status: controlTowerPlanVersions.status,
+        })
+        .from(controlTowerPlanVersions)
+        .where(inArray(controlTowerPlanVersions.id, versionIds))
+    : [];
+  const capacity = versions
+    .filter((version) => version.status !== "draft" && version.customerLimit !== null)
+    .reduce<number | null>(
+      (current, version) =>
+        current === null
+          ? version.customerLimit
+          : Math.min(current, version.customerLimit!),
+      null,
+    );
+  if (capacity === null) return;
+  const existing = await tx
+    .select({ id: controlTowerCustomers.id })
+    .from(controlTowerCustomers)
+    .where(eq(controlTowerCustomers.partnerId, partnerId));
+  if (hasReachedCustomerLimit(existing.length, capacity)) {
+    throw new Error(`This partner has reached its plan limit of ${capacity} customers.`);
+  }
 }
 
 router.get(
@@ -228,48 +293,46 @@ router.post(
       return;
     }
     const actor = controlTowerActorFromResponse(res);
-    const customer = await db.transaction(async (tx) => {
-      if (parsed.data.partnerId) {
-        const [partner] = await tx
-          .select({ id: controlTowerPartners.id })
-          .from(controlTowerPartners)
-          .where(eq(controlTowerPartners.id, parsed.data.partnerId))
-          .limit(1);
-        if (!partner) throw new Error("The selected partner does not exist.");
+    try {
+      const customer = await db.transaction(async (tx) => {
+        if (parsed.data.partnerId) {
+          await assertPartnerCustomerCapacity(tx, parsed.data.partnerId);
+        }
+        const [created] = await tx
+          .insert(controlTowerCustomers)
+          .values({
+            ...parsed.data,
+            contactEmail: parsed.data.contactEmail?.toLowerCase() ?? null,
+            partnerId: parsed.data.partnerId ?? null,
+            contactName: parsed.data.contactName ?? null,
+            notes: parsed.data.notes ?? null,
+          })
+          .returning();
+        await tx.insert(controlTowerAuditEvents).values(
+          createControlTowerAuditEvent(
+            actor,
+            "customer.created",
+            "customer",
+            created.id,
+            `Created the ${created.organizationName} customer record.`,
+          ),
+        );
+        return created;
+      });
+      res
+        .status(201)
+        .json(CreateControlTowerCustomerResponse.parse(serializeCustomer(customer)));
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("partner")) {
+        res.status(409).json({ error: error.message });
+        return;
       }
-      const [created] = await tx
-        .insert(controlTowerCustomers)
-        .values({
-          ...parsed.data,
-          contactEmail: parsed.data.contactEmail?.toLowerCase() ?? null,
-          partnerId: parsed.data.partnerId ?? null,
-          contactName: parsed.data.contactName ?? null,
-          notes: parsed.data.notes ?? null,
-        })
-        .returning();
-      await tx.insert(controlTowerAuditEvents).values(
-        createControlTowerAuditEvent(
-          actor,
-          "customer.created",
-          "customer",
-          created.id,
-          `Created the ${created.organizationName} customer record.`,
-        ),
-      );
-      return created;
-    }).catch((error: unknown) => {
-      if (error instanceof Error && error.message === "The selected partner does not exist.") {
-        return null;
+      if (error instanceof Error && error.message.includes("plan limit")) {
+        res.status(409).json({ error: error.message });
+        return;
       }
       throw error;
-    });
-    if (!customer) {
-      res.status(400).json({ error: "The selected partner does not exist." });
-      return;
     }
-    res
-      .status(201)
-      .json(CreateControlTowerCustomerResponse.parse(serializeCustomer(customer)));
   },
 );
 
@@ -308,28 +371,53 @@ router.patch(
         return;
       }
     }
-    const customer = await db.transaction(async (tx) => {
-      const [updated] = await tx
-        .update(controlTowerCustomers)
-        .set({
-          ...parsed.data,
-          ...(parsed.data.contactEmail !== undefined
-            ? { contactEmail: parsed.data.contactEmail?.toLowerCase() ?? null }
-            : {}),
-        })
-        .where(eq(controlTowerCustomers.id, current.id))
-        .returning();
-      await tx.insert(controlTowerAuditEvents).values(
-        createControlTowerAuditEvent(
-          actor,
-          "customer.updated",
-          "customer",
-          updated.id,
-          `Updated the ${updated.organizationName} customer record.`,
-        ),
-      );
-      return updated;
-    });
+    let customer: typeof controlTowerCustomers.$inferSelect | null;
+    try {
+      customer = await db.transaction(async (tx) => {
+        const [locked] = await tx
+          .select()
+          .from(controlTowerCustomers)
+          .where(eq(controlTowerCustomers.id, current.id))
+          .for("update")
+          .limit(1);
+        if (!locked) return null;
+        const nextPartnerId =
+          parsed.data.partnerId === undefined ? locked.partnerId : parsed.data.partnerId;
+        if (nextPartnerId && nextPartnerId !== locked.partnerId) {
+          await assertPartnerCustomerCapacity(tx, nextPartnerId);
+        }
+        const [updated] = await tx
+          .update(controlTowerCustomers)
+          .set({
+            ...parsed.data,
+            ...(parsed.data.contactEmail !== undefined
+              ? { contactEmail: parsed.data.contactEmail?.toLowerCase() ?? null }
+              : {}),
+          })
+          .where(eq(controlTowerCustomers.id, locked.id))
+          .returning();
+        await tx.insert(controlTowerAuditEvents).values(
+          createControlTowerAuditEvent(
+            actor,
+            "customer.updated",
+            "customer",
+            updated.id,
+            `Updated the ${updated.organizationName} customer record.`,
+          ),
+        );
+        return updated;
+      });
+    } catch (error) {
+      if (error instanceof Error && (error.message.includes("partner") || error.message.includes("plan limit"))) {
+        res.status(409).json({ error: error.message });
+        return;
+      }
+      throw error;
+    }
+    if (!customer) {
+      res.status(404).json({ error: "Customer not found." });
+      return;
+    }
     res.json(
       UpdateControlTowerCustomerResponse.parse(serializeCustomer(customer)),
     );

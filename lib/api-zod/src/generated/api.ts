@@ -321,6 +321,724 @@ export const UpdateControlTowerModuleResponse = zod.object({
 
 
 /**
+ * @summary List registered module submodules
+ */
+export const ListControlTowerSubmodulesQueryParams = zod.object({
+  "moduleId": zod.uuid().optional()
+})
+
+export const ListControlTowerSubmodulesResponseItem = zod.object({
+  "id": zod.uuid(),
+  "moduleId": zod.uuid(),
+  "key": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "status": zod.enum(['draft', 'registered', 'suspended', 'retired']),
+  "dependencies": zod.array(zod.string()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListControlTowerSubmodulesResponse = zod.array(ListControlTowerSubmodulesResponseItem)
+
+
+/**
+ * @summary Register a module submodule
+ */
+export const createControlTowerSubmoduleBodyKeyMin = 2;
+export const createControlTowerSubmoduleBodyKeyMax = 80;
+
+
+export const createControlTowerSubmoduleBodyKeyRegExp = new RegExp('^[a-z0-9-]+$');
+export const createControlTowerSubmoduleBodyNameMin = 2;
+export const createControlTowerSubmoduleBodyNameMax = 120;
+
+export const createControlTowerSubmoduleBodyDescriptionMax = 2000;
+
+export const createControlTowerSubmoduleBodyDependenciesItemMax = 80;
+
+
+
+export const CreateControlTowerSubmoduleBody = zod.object({
+  "moduleId": zod.uuid(),
+  "key": zod.string().min(createControlTowerSubmoduleBodyKeyMin).max(createControlTowerSubmoduleBodyKeyMax).regex(createControlTowerSubmoduleBodyKeyRegExp),
+  "name": zod.string().min(createControlTowerSubmoduleBodyNameMin).max(createControlTowerSubmoduleBodyNameMax),
+  "description": zod.string().max(createControlTowerSubmoduleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['draft', 'registered', 'suspended', 'retired']),
+  "dependencies": zod.array(zod.string().max(createControlTowerSubmoduleBodyDependenciesItemMax))
+})
+
+export const CreateControlTowerSubmoduleResponse = zod.object({
+  "id": zod.uuid(),
+  "moduleId": zod.uuid(),
+  "key": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "status": zod.enum(['draft', 'registered', 'suspended', 'retired']),
+  "dependencies": zod.array(zod.string()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update submodule metadata or lifecycle
+ */
+export const UpdateControlTowerSubmoduleParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateControlTowerSubmoduleBodyNameMin = 2;
+export const updateControlTowerSubmoduleBodyNameMax = 120;
+
+export const updateControlTowerSubmoduleBodyDescriptionMax = 2000;
+
+export const updateControlTowerSubmoduleBodyDependenciesItemMax = 80;
+
+
+
+export const UpdateControlTowerSubmoduleBody = zod.object({
+  "name": zod.string().min(updateControlTowerSubmoduleBodyNameMin).max(updateControlTowerSubmoduleBodyNameMax).optional(),
+  "description": zod.string().max(updateControlTowerSubmoduleBodyDescriptionMax).nullish(),
+  "status": zod.enum(['draft', 'registered', 'suspended', 'retired']).optional(),
+  "dependencies": zod.array(zod.string().max(updateControlTowerSubmoduleBodyDependenciesItemMax)).optional()
+})
+
+export const UpdateControlTowerSubmoduleResponse = zod.object({
+  "id": zod.uuid(),
+  "moduleId": zod.uuid(),
+  "key": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "status": zod.enum(['draft', 'registered', 'suspended', 'retired']),
+  "dependencies": zod.array(zod.string()),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List plan definitions and latest versions
+ */
+
+
+
+
+export const listControlTowerPlansResponseLatestVersionOneLimitsUsageLimitsMinOne = 0;
+
+export const listControlTowerPlansResponseLatestVersionOneItemsItemIncludedFeaturesItemMax = 80;
+
+
+
+export const ListControlTowerPlansResponseItem = zod.object({
+  "id": zod.uuid(),
+  "key": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "status": zod.enum(['draft', 'active', 'retired']),
+  "latestVersion": zod.union([zod.object({
+  "id": zod.uuid(),
+  "planId": zod.uuid(),
+  "version": zod.int().min(1),
+  "status": zod.enum(['draft', 'approved', 'retired']),
+  "description": zod.string().nullish(),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(listControlTowerPlansResponseLatestVersionOneLimitsUsageLimitsMinOne))
+}),
+  "allowedPartnerTiers": zod.array(zod.string()),
+  "allowedCustomerTypes": zod.array(zod.string()),
+  "items": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "includedFeatures": zod.array(zod.string().max(listControlTowerPlansResponseLatestVersionOneItemsItemIncludedFeaturesItemMax))
+})),
+  "approvedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListControlTowerPlansResponse = zod.array(ListControlTowerPlansResponseItem)
+
+
+/**
+ * @summary Create a draft plan and its first immutable version
+ */
+export const createControlTowerPlanBodyKeyMin = 2;
+export const createControlTowerPlanBodyKeyMax = 80;
+
+
+export const createControlTowerPlanBodyKeyRegExp = new RegExp('^[a-z0-9-]+$');
+export const createControlTowerPlanBodyNameMin = 2;
+export const createControlTowerPlanBodyNameMax = 120;
+
+export const createControlTowerPlanBodyDescriptionMax = 2000;
+
+export const createControlTowerPlanBodyVersionDescriptionMax = 2000;
+
+
+
+
+export const createControlTowerPlanBodyVersionLimitsUsageLimitsMinOne = 0;
+
+export const createControlTowerPlanBodyVersionAllowedPartnerTiersItemMax = 80;
+
+export const createControlTowerPlanBodyVersionAllowedCustomerTypesItemMax = 80;
+
+export const createControlTowerPlanBodyVersionItemsItemIncludedFeaturesItemMax = 80;
+
+
+
+
+export const CreateControlTowerPlanBody = zod.object({
+  "key": zod.string().min(createControlTowerPlanBodyKeyMin).max(createControlTowerPlanBodyKeyMax).regex(createControlTowerPlanBodyKeyRegExp),
+  "name": zod.string().min(createControlTowerPlanBodyNameMin).max(createControlTowerPlanBodyNameMax),
+  "description": zod.string().max(createControlTowerPlanBodyDescriptionMax).nullish(),
+  "version": zod.object({
+  "description": zod.string().max(createControlTowerPlanBodyVersionDescriptionMax).nullish(),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(createControlTowerPlanBodyVersionLimitsUsageLimitsMinOne))
+}),
+  "allowedPartnerTiers": zod.array(zod.string().min(1).max(createControlTowerPlanBodyVersionAllowedPartnerTiersItemMax)),
+  "allowedCustomerTypes": zod.array(zod.string().min(1).max(createControlTowerPlanBodyVersionAllowedCustomerTypesItemMax)),
+  "items": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "includedFeatures": zod.array(zod.string().max(createControlTowerPlanBodyVersionItemsItemIncludedFeaturesItemMax))
+})).min(1)
+})
+})
+
+
+
+
+
+export const createControlTowerPlanResponseLatestVersionOneLimitsUsageLimitsMinOne = 0;
+
+export const createControlTowerPlanResponseLatestVersionOneItemsItemIncludedFeaturesItemMax = 80;
+
+
+
+export const CreateControlTowerPlanResponse = zod.object({
+  "id": zod.uuid(),
+  "key": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "status": zod.enum(['draft', 'active', 'retired']),
+  "latestVersion": zod.union([zod.object({
+  "id": zod.uuid(),
+  "planId": zod.uuid(),
+  "version": zod.int().min(1),
+  "status": zod.enum(['draft', 'approved', 'retired']),
+  "description": zod.string().nullish(),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(createControlTowerPlanResponseLatestVersionOneLimitsUsageLimitsMinOne))
+}),
+  "allowedPartnerTiers": zod.array(zod.string()),
+  "allowedCustomerTypes": zod.array(zod.string()),
+  "items": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "includedFeatures": zod.array(zod.string().max(createControlTowerPlanResponseLatestVersionOneItemsItemIncludedFeaturesItemMax))
+})),
+  "approvedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List immutable plan versions
+ */
+export const ListControlTowerPlanVersionsParams = zod.object({
+  "id": zod.uuid()
+})
+
+
+
+
+
+export const listControlTowerPlanVersionsResponseLimitsUsageLimitsMinOne = 0;
+
+export const listControlTowerPlanVersionsResponseItemsItemIncludedFeaturesItemMax = 80;
+
+
+
+export const ListControlTowerPlanVersionsResponseItem = zod.object({
+  "id": zod.uuid(),
+  "planId": zod.uuid(),
+  "version": zod.int().min(1),
+  "status": zod.enum(['draft', 'approved', 'retired']),
+  "description": zod.string().nullish(),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(listControlTowerPlanVersionsResponseLimitsUsageLimitsMinOne))
+}),
+  "allowedPartnerTiers": zod.array(zod.string()),
+  "allowedCustomerTypes": zod.array(zod.string()),
+  "items": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "includedFeatures": zod.array(zod.string().max(listControlTowerPlanVersionsResponseItemsItemIncludedFeaturesItemMax))
+})),
+  "approvedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListControlTowerPlanVersionsResponse = zod.array(ListControlTowerPlanVersionsResponseItem)
+
+
+/**
+ * @summary Create a new draft version without changing existing grants
+ */
+export const CreateControlTowerPlanVersionParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const createControlTowerPlanVersionBodyDescriptionMax = 2000;
+
+
+
+
+export const createControlTowerPlanVersionBodyLimitsUsageLimitsMinOne = 0;
+
+export const createControlTowerPlanVersionBodyAllowedPartnerTiersItemMax = 80;
+
+export const createControlTowerPlanVersionBodyAllowedCustomerTypesItemMax = 80;
+
+export const createControlTowerPlanVersionBodyItemsItemIncludedFeaturesItemMax = 80;
+
+
+
+
+export const CreateControlTowerPlanVersionBody = zod.object({
+  "description": zod.string().max(createControlTowerPlanVersionBodyDescriptionMax).nullish(),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(createControlTowerPlanVersionBodyLimitsUsageLimitsMinOne))
+}),
+  "allowedPartnerTiers": zod.array(zod.string().min(1).max(createControlTowerPlanVersionBodyAllowedPartnerTiersItemMax)),
+  "allowedCustomerTypes": zod.array(zod.string().min(1).max(createControlTowerPlanVersionBodyAllowedCustomerTypesItemMax)),
+  "items": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "includedFeatures": zod.array(zod.string().max(createControlTowerPlanVersionBodyItemsItemIncludedFeaturesItemMax))
+})).min(1)
+})
+
+
+
+
+
+export const createControlTowerPlanVersionResponseLimitsUsageLimitsMinOne = 0;
+
+export const createControlTowerPlanVersionResponseItemsItemIncludedFeaturesItemMax = 80;
+
+
+
+export const CreateControlTowerPlanVersionResponse = zod.object({
+  "id": zod.uuid(),
+  "planId": zod.uuid(),
+  "version": zod.int().min(1),
+  "status": zod.enum(['draft', 'approved', 'retired']),
+  "description": zod.string().nullish(),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(createControlTowerPlanVersionResponseLimitsUsageLimitsMinOne))
+}),
+  "allowedPartnerTiers": zod.array(zod.string()),
+  "allowedCustomerTypes": zod.array(zod.string()),
+  "items": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "includedFeatures": zod.array(zod.string().max(createControlTowerPlanVersionResponseItemsItemIncludedFeaturesItemMax))
+})),
+  "approvedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Retire a plan from future entitlement grants
+ */
+export const RetireControlTowerPlanParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const retireControlTowerPlanBodyReasonMin = 3;
+export const retireControlTowerPlanBodyReasonMax = 1000;
+
+
+
+export const RetireControlTowerPlanBody = zod.object({
+  "reason": zod.string().min(retireControlTowerPlanBodyReasonMin).max(retireControlTowerPlanBodyReasonMax)
+})
+
+
+
+
+
+export const retireControlTowerPlanResponseLatestVersionOneLimitsUsageLimitsMinOne = 0;
+
+export const retireControlTowerPlanResponseLatestVersionOneItemsItemIncludedFeaturesItemMax = 80;
+
+
+
+export const RetireControlTowerPlanResponse = zod.object({
+  "id": zod.uuid(),
+  "key": zod.string(),
+  "name": zod.string(),
+  "description": zod.string().nullish(),
+  "status": zod.enum(['draft', 'active', 'retired']),
+  "latestVersion": zod.union([zod.object({
+  "id": zod.uuid(),
+  "planId": zod.uuid(),
+  "version": zod.int().min(1),
+  "status": zod.enum(['draft', 'approved', 'retired']),
+  "description": zod.string().nullish(),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(retireControlTowerPlanResponseLatestVersionOneLimitsUsageLimitsMinOne))
+}),
+  "allowedPartnerTiers": zod.array(zod.string()),
+  "allowedCustomerTypes": zod.array(zod.string()),
+  "items": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "includedFeatures": zod.array(zod.string().max(retireControlTowerPlanResponseLatestVersionOneItemsItemIncludedFeaturesItemMax))
+})),
+  "approvedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Approve a plan version for future entitlement grants
+ */
+export const ApproveControlTowerPlanVersionParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const approveControlTowerPlanVersionBodyReasonMin = 3;
+export const approveControlTowerPlanVersionBodyReasonMax = 1000;
+
+
+
+export const ApproveControlTowerPlanVersionBody = zod.object({
+  "reason": zod.string().min(approveControlTowerPlanVersionBodyReasonMin).max(approveControlTowerPlanVersionBodyReasonMax)
+})
+
+
+
+
+
+export const approveControlTowerPlanVersionResponseLimitsUsageLimitsMinOne = 0;
+
+export const approveControlTowerPlanVersionResponseItemsItemIncludedFeaturesItemMax = 80;
+
+
+
+export const ApproveControlTowerPlanVersionResponse = zod.object({
+  "id": zod.uuid(),
+  "planId": zod.uuid(),
+  "version": zod.int().min(1),
+  "status": zod.enum(['draft', 'approved', 'retired']),
+  "description": zod.string().nullish(),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(approveControlTowerPlanVersionResponseLimitsUsageLimitsMinOne))
+}),
+  "allowedPartnerTiers": zod.array(zod.string()),
+  "allowedCustomerTypes": zod.array(zod.string()),
+  "items": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "includedFeatures": zod.array(zod.string().max(approveControlTowerPlanVersionResponseItemsItemIncludedFeaturesItemMax))
+})),
+  "approvedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Retire a version from new grants without revoking existing access
+ */
+export const RetireControlTowerPlanVersionParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const retireControlTowerPlanVersionBodyReasonMin = 3;
+export const retireControlTowerPlanVersionBodyReasonMax = 1000;
+
+
+
+export const RetireControlTowerPlanVersionBody = zod.object({
+  "reason": zod.string().min(retireControlTowerPlanVersionBodyReasonMin).max(retireControlTowerPlanVersionBodyReasonMax)
+})
+
+
+
+
+
+export const retireControlTowerPlanVersionResponseLimitsUsageLimitsMinOne = 0;
+
+export const retireControlTowerPlanVersionResponseItemsItemIncludedFeaturesItemMax = 80;
+
+
+
+export const RetireControlTowerPlanVersionResponse = zod.object({
+  "id": zod.uuid(),
+  "planId": zod.uuid(),
+  "version": zod.int().min(1),
+  "status": zod.enum(['draft', 'approved', 'retired']),
+  "description": zod.string().nullish(),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(retireControlTowerPlanVersionResponseLimitsUsageLimitsMinOne))
+}),
+  "allowedPartnerTiers": zod.array(zod.string()),
+  "allowedCustomerTypes": zod.array(zod.string()),
+  "items": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "includedFeatures": zod.array(zod.string().max(retireControlTowerPlanVersionResponseItemsItemIncludedFeaturesItemMax))
+})),
+  "approvedAt": zod.coerce.date().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List entitlement grants for an account
+ */
+export const ListControlTowerEntitlementsQueryParams = zod.object({
+  "scopeType": zod.enum(['partner', 'customer']),
+  "scopeId": zod.uuid()
+})
+
+
+
+
+export const ListControlTowerEntitlementsResponseItem = zod.object({
+  "id": zod.uuid(),
+  "scopeType": zod.enum(['partner', 'customer']),
+  "scopeId": zod.uuid(),
+  "grantingPartnerId": zod.uuid().nullable(),
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "planVersionId": zod.uuid().nullable(),
+  "source": zod.enum(['super_admin', 'plan', 'trial', 'complimentary', 'contract', 'temporary', 'partner']),
+  "status": zod.enum(['scheduled', 'active', 'suspended', 'revoked', 'expired']),
+  "startsAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date().nullable(),
+  "idempotencyKey": zod.string(),
+  "version": zod.int().min(1),
+  "grantedByEmail": zod.email(),
+  "reason": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "effectiveStatus": zod.enum(['scheduled', 'active', 'suspended', 'revoked', 'expired', 'unavailable'])
+})
+export const ListControlTowerEntitlementsResponse = zod.array(ListControlTowerEntitlementsResponseItem)
+
+
+/**
+ * @summary Grant a plan or specific product capability
+ */
+export const createControlTowerEntitlementBodyIdempotencyKeyMin = 8;
+export const createControlTowerEntitlementBodyIdempotencyKeyMax = 160;
+
+export const createControlTowerEntitlementBodyReasonMin = 3;
+export const createControlTowerEntitlementBodyReasonMax = 1000;
+
+
+
+export const CreateControlTowerEntitlementBody = zod.object({
+  "scopeType": zod.enum(['partner', 'customer']),
+  "scopeId": zod.uuid(),
+  "grantingPartnerId": zod.uuid().nullish(),
+  "productId": zod.uuid().nullish(),
+  "moduleId": zod.uuid().nullish(),
+  "submoduleId": zod.uuid().nullish(),
+  "planVersionId": zod.uuid().nullish(),
+  "source": zod.enum(['super_admin', 'plan', 'trial', 'complimentary', 'contract', 'temporary', 'partner']),
+  "startsAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date().nullish(),
+  "idempotencyKey": zod.string().min(createControlTowerEntitlementBodyIdempotencyKeyMin).max(createControlTowerEntitlementBodyIdempotencyKeyMax),
+  "reason": zod.string().min(createControlTowerEntitlementBodyReasonMin).max(createControlTowerEntitlementBodyReasonMax)
+})
+
+
+
+
+export const CreateControlTowerEntitlementResponseItem = zod.object({
+  "id": zod.uuid(),
+  "scopeType": zod.enum(['partner', 'customer']),
+  "scopeId": zod.uuid(),
+  "grantingPartnerId": zod.uuid().nullable(),
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "planVersionId": zod.uuid().nullable(),
+  "source": zod.enum(['super_admin', 'plan', 'trial', 'complimentary', 'contract', 'temporary', 'partner']),
+  "status": zod.enum(['scheduled', 'active', 'suspended', 'revoked', 'expired']),
+  "startsAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date().nullable(),
+  "idempotencyKey": zod.string(),
+  "version": zod.int().min(1),
+  "grantedByEmail": zod.email(),
+  "reason": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "effectiveStatus": zod.enum(['scheduled', 'active', 'suspended', 'revoked', 'expired', 'unavailable'])
+})
+export const CreateControlTowerEntitlementResponse = zod.array(CreateControlTowerEntitlementResponseItem)
+
+
+/**
+ * @summary Suspend, reactivate, or revoke a grant with concurrency protection
+ */
+export const TransitionControlTowerEntitlementParams = zod.object({
+  "id": zod.uuid()
+})
+
+
+export const transitionControlTowerEntitlementBodyReasonMin = 3;
+export const transitionControlTowerEntitlementBodyReasonMax = 1000;
+
+
+
+export const TransitionControlTowerEntitlementBody = zod.object({
+  "status": zod.enum(['active', 'suspended', 'revoked']),
+  "expectedVersion": zod.int().min(1),
+  "reason": zod.string().min(transitionControlTowerEntitlementBodyReasonMin).max(transitionControlTowerEntitlementBodyReasonMax)
+})
+
+
+
+
+export const TransitionControlTowerEntitlementResponse = zod.object({
+  "id": zod.uuid(),
+  "scopeType": zod.enum(['partner', 'customer']),
+  "scopeId": zod.uuid(),
+  "grantingPartnerId": zod.uuid().nullable(),
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "planVersionId": zod.uuid().nullable(),
+  "source": zod.enum(['super_admin', 'plan', 'trial', 'complimentary', 'contract', 'temporary', 'partner']),
+  "status": zod.enum(['scheduled', 'active', 'suspended', 'revoked', 'expired']),
+  "startsAt": zod.coerce.date(),
+  "expiresAt": zod.coerce.date().nullable(),
+  "idempotencyKey": zod.string(),
+  "version": zod.int().min(1),
+  "grantedByEmail": zod.email(),
+  "reason": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "effectiveStatus": zod.enum(['scheduled', 'active', 'suspended', 'revoked', 'expired', 'unavailable'])
+})
+
+
+/**
+ * @summary Read immutable grant and state-transition history
+ */
+export const ListControlTowerEntitlementHistoryParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ListControlTowerEntitlementHistoryResponseItem = zod.object({
+  "id": zod.uuid(),
+  "grantId": zod.uuid(),
+  "actorEmail": zod.email(),
+  "action": zod.string(),
+  "reason": zod.string(),
+  "beforeState": zod.record(zod.string(), zod.unknown()).nullable(),
+  "afterState": zod.record(zod.string(), zod.unknown()),
+  "createdAt": zod.coerce.date()
+})
+export const ListControlTowerEntitlementHistoryResponse = zod.array(ListControlTowerEntitlementHistoryResponseItem)
+
+
+/**
+ * @summary Resolve effective access and limits for an account resource
+ */
+export const ResolveControlTowerEntitlementsQueryParams = zod.object({
+  "scopeType": zod.enum(['partner', 'customer']),
+  "scopeId": zod.uuid(),
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().optional(),
+  "submoduleId": zod.uuid().optional()
+})
+
+
+
+
+export const resolveControlTowerEntitlementsResponseLimitsUsageLimitsMinOne = 0;
+
+
+
+export const ResolveControlTowerEntitlementsResponse = zod.object({
+  "allowed": zod.boolean(),
+  "status": zod.enum(['active', 'scheduled', 'suspended', 'expired', 'revoked', 'unavailable']),
+  "reason": zod.string(),
+  "scopeType": zod.enum(['partner', 'customer']),
+  "scopeId": zod.uuid(),
+  "productId": zod.uuid(),
+  "moduleId": zod.uuid().nullable(),
+  "submoduleId": zod.uuid().nullable(),
+  "matchedGrantIds": zod.array(zod.uuid()),
+  "limits": zod.object({
+  "userLimit": zod.int().min(1).nullable(),
+  "branchLimit": zod.int().min(1).nullable(),
+  "customerLimit": zod.int().min(1).nullable(),
+  "usageLimits": zod.record(zod.string(), zod.number().min(resolveControlTowerEntitlementsResponseLimitsUsageLimitsMinOne))
+})
+})
+
+
+/**
  * @summary List partner organizations
  */
 export const ListControlTowerPartnersResponseItem = zod.object({
@@ -329,6 +1047,7 @@ export const ListControlTowerPartnersResponseItem = zod.object({
   "businessName": zod.string().nullish(),
   "contactEmail": zod.email().nullish(),
   "parentPartnerId": zod.uuid().nullish(),
+  "tier": zod.string(),
   "status": zod.enum(['active', 'suspended']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -344,6 +1063,8 @@ export const createControlTowerPartnerBodyNameMax = 160;
 
 export const createControlTowerPartnerBodyBusinessNameMax = 160;
 
+export const createControlTowerPartnerBodyTierMax = 80;
+
 
 
 export const CreateControlTowerPartnerBody = zod.object({
@@ -351,6 +1072,7 @@ export const CreateControlTowerPartnerBody = zod.object({
   "businessName": zod.string().max(createControlTowerPartnerBodyBusinessNameMax).nullish(),
   "contactEmail": zod.email().nullish(),
   "parentPartnerId": zod.uuid().nullish(),
+  "tier": zod.string().min(1).max(createControlTowerPartnerBodyTierMax).optional(),
   "status": zod.enum(['active', 'suspended'])
 })
 
@@ -360,6 +1082,7 @@ export const CreateControlTowerPartnerResponse = zod.object({
   "businessName": zod.string().nullish(),
   "contactEmail": zod.email().nullish(),
   "parentPartnerId": zod.uuid().nullish(),
+  "tier": zod.string(),
   "status": zod.enum(['active', 'suspended']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -378,6 +1101,8 @@ export const updateControlTowerPartnerBodyNameMax = 160;
 
 export const updateControlTowerPartnerBodyBusinessNameMax = 160;
 
+export const updateControlTowerPartnerBodyTierMax = 80;
+
 
 
 export const UpdateControlTowerPartnerBody = zod.object({
@@ -385,6 +1110,7 @@ export const UpdateControlTowerPartnerBody = zod.object({
   "businessName": zod.string().max(updateControlTowerPartnerBodyBusinessNameMax).nullish(),
   "contactEmail": zod.email().nullish(),
   "parentPartnerId": zod.uuid().nullish(),
+  "tier": zod.string().min(1).max(updateControlTowerPartnerBodyTierMax).optional(),
   "status": zod.enum(['active', 'suspended']).optional()
 })
 
@@ -394,6 +1120,7 @@ export const UpdateControlTowerPartnerResponse = zod.object({
   "businessName": zod.string().nullish(),
   "contactEmail": zod.email().nullish(),
   "parentPartnerId": zod.uuid().nullish(),
+  "tier": zod.string(),
   "status": zod.enum(['active', 'suspended']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
@@ -409,6 +1136,7 @@ export const ListControlTowerCustomersResponseItem = zod.object({
   "contactName": zod.string().nullish(),
   "contactEmail": zod.email().nullish(),
   "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
   "notes": zod.string().nullish(),
   "status": zod.enum(['active', 'suspended']),
   "createdAt": zod.coerce.date(),
@@ -425,6 +1153,8 @@ export const createControlTowerCustomerBodyOrganizationNameMax = 160;
 
 export const createControlTowerCustomerBodyContactNameMax = 160;
 
+export const createControlTowerCustomerBodyCustomerTypeMax = 80;
+
 export const createControlTowerCustomerBodyNotesMax = 2000;
 
 
@@ -434,6 +1164,7 @@ export const CreateControlTowerCustomerBody = zod.object({
   "contactName": zod.string().max(createControlTowerCustomerBodyContactNameMax).nullish(),
   "contactEmail": zod.email().nullish(),
   "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string().min(1).max(createControlTowerCustomerBodyCustomerTypeMax).optional(),
   "notes": zod.string().max(createControlTowerCustomerBodyNotesMax).nullish(),
   "status": zod.enum(['active', 'suspended'])
 })
@@ -444,6 +1175,7 @@ export const CreateControlTowerCustomerResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactEmail": zod.email().nullish(),
   "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
   "notes": zod.string().nullish(),
   "status": zod.enum(['active', 'suspended']),
   "createdAt": zod.coerce.date(),
@@ -463,6 +1195,8 @@ export const updateControlTowerCustomerBodyOrganizationNameMax = 160;
 
 export const updateControlTowerCustomerBodyContactNameMax = 160;
 
+export const updateControlTowerCustomerBodyCustomerTypeMax = 80;
+
 export const updateControlTowerCustomerBodyNotesMax = 2000;
 
 
@@ -472,6 +1206,7 @@ export const UpdateControlTowerCustomerBody = zod.object({
   "contactName": zod.string().max(updateControlTowerCustomerBodyContactNameMax).nullish(),
   "contactEmail": zod.email().nullish(),
   "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string().min(1).max(updateControlTowerCustomerBodyCustomerTypeMax).optional(),
   "notes": zod.string().max(updateControlTowerCustomerBodyNotesMax).nullish(),
   "status": zod.enum(['active', 'suspended']).optional()
 })
@@ -482,6 +1217,7 @@ export const UpdateControlTowerCustomerResponse = zod.object({
   "contactName": zod.string().nullish(),
   "contactEmail": zod.email().nullish(),
   "partnerId": zod.uuid().nullish(),
+  "customerType": zod.string(),
   "notes": zod.string().nullish(),
   "status": zod.enum(['active', 'suspended']),
   "createdAt": zod.coerce.date(),

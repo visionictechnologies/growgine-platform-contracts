@@ -23,6 +23,11 @@ export interface ControlTowerCustomerUpdate {
   /** @nullable */
   partnerId?: string | null;
   /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  customerType?: string;
+  /**
      * @maxLength 2000
      * @nullable
      */

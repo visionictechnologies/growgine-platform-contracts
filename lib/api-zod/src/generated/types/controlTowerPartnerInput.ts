@@ -22,5 +22,10 @@ export interface ControlTowerPartnerInput {
   contactEmail?: string | null;
   /** @nullable */
   parentPartnerId?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  tier?: string;
   status: ControlTowerPartnerInputStatus;
 }

@@ -16,6 +16,7 @@ export interface ControlTowerPartner {
   contactEmail?: string | null;
   /** @nullable */
   parentPartnerId?: string | null;
+  tier: string;
   status: ControlTowerPartnerStatus;
   createdAt: Date;
   updatedAt: Date;

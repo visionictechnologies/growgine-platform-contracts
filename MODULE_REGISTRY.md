@@ -1,6 +1,6 @@
 # Product and Module Registry
 
-This document distinguishes verified seed definitions from complete product capabilities. The registry is a Control Tower metadata catalogue; it is not an entitlement engine and does not synchronize with product applications.
+This document distinguishes verified seed definitions from complete product capabilities. The registry is a Control Tower metadata catalogue and entitlement authority for Control Tower decisions; it does not synchronize with or enforce access inside product applications.
 
 ## Seeded products
 
@@ -28,14 +28,21 @@ Products: stable key, display name, description, category, industry, domain, ver
 
 Modules: stable key, display name, description, category, version, lifecycle status, dependency keys, permission labels, timestamps, and product associations.
 
-Current gaps against the master requirements include submodule records, backward-compatible release/version history, product configuration, API/event definitions per module, navigation/UI metadata, AI tool schemas, entitlement grants, compatibility rules, and module-specific acceptance tests.
+Submodules: stable key/name, parent module, dependency keys, lifecycle status, and timestamps.
+
+Plan versions can select product-, module-, or submodule-level capabilities, included feature keys, user/branch/customer limits, named numeric usage limits, partner-tier allowlists, and customer-type allowlists. Versions are immutable; approval permits new grants only. Grant records pin to a specific version and include scope, source, start/expiry, lifecycle status, actor/reason, idempotency key, and versioned transition history.
+
+Remaining gaps against the master requirements include backward-compatible product release/version history, product configuration, API/event definitions per module, navigation/UI metadata, AI tool schemas, compatibility rules, product-side entitlement adapters, automated expiry events, partner self-service, and module-specific acceptance tests. The Phase 3 schema is not yet applied to the development database.
 
 ## Lifecycle and ownership rules
 
 - Keep industry-specific workflows in their product. Shared-looking features are not extracted unless semantics and ownership match and the product owners approve.
 - Treat source repository metadata as a reference, not permission to call the product or access its database.
 - Use HTTPS for product source links; never store integration credentials in registry fields.
-- A future module activation must validate product availability, dependencies, account entitlements, and API-side permissions. The current registry does not perform this check.
+- Plan approval validates that referenced products/modules/submodules are registered and required module/submodule dependencies are included. The entitlement resolver also checks account status, effective time/status, scope, and dependencies.
+- Plan approval is not a pricing, public-sale, or billing action. No price, subscription, invoice, tax, or payment-provider fields are present.
+- Tier/customer-type eligibility is checked when a grant is created and pinned to that grant; later edits to mutable account labels do not silently revoke an existing grant.
+- Product APIs and AI tools do not yet call the Control Tower resolver. Do not represent a Control Tower decision as enforcement inside a product application.
 - Update [IMPLEMENTATION_TRACEABILITY.md](IMPLEMENTATION_TRACEABILITY.md) when registry capabilities change.
 
 ## Source references

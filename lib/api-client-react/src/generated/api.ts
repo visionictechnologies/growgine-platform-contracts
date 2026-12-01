@@ -29,6 +29,11 @@ import type {
   ControlTowerCustomer,
   ControlTowerCustomerInput,
   ControlTowerCustomerUpdate,
+  ControlTowerEntitlement,
+  ControlTowerEntitlementDecision,
+  ControlTowerEntitlementEvent,
+  ControlTowerEntitlementInput,
+  ControlTowerEntitlementTransitionInput,
   ControlTowerInvitation,
   ControlTowerInvitationInput,
   ControlTowerInvitationUpdate,
@@ -41,15 +46,26 @@ import type {
   ControlTowerPartner,
   ControlTowerPartnerInput,
   ControlTowerPartnerUpdate,
+  ControlTowerPlan,
+  ControlTowerPlanInput,
+  ControlTowerPlanVersion,
+  ControlTowerPlanVersionInput,
   ControlTowerProduct,
   ControlTowerProductInput,
   ControlTowerProductUpdate,
+  ControlTowerReasonInput,
   ControlTowerRole,
   ControlTowerRoleInput,
   ControlTowerRoleUpdate,
   ControlTowerSession,
+  ControlTowerSubmodule,
+  ControlTowerSubmoduleInput,
+  ControlTowerSubmoduleUpdate,
   HealthStatus,
-  ListControlTowerActivityParams
+  ListControlTowerActivityParams,
+  ListControlTowerEntitlementsParams,
+  ListControlTowerSubmodulesParams,
+  ResolveControlTowerEntitlementsParams
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1046,6 +1062,1431 @@ export const useUpdateControlTowerModule = <TError = ErrorType<void>,
       > => {
       return useMutation(getUpdateControlTowerModuleMutationOptions(options), queryClient);
     }
+
+export const getListControlTowerSubmodulesUrl = (params?: ListControlTowerSubmodulesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/control-tower/submodules?${stringifiedParams}` : `/api/control-tower/submodules`
+}
+
+/**
+ * @summary List registered module submodules
+ */
+export const listControlTowerSubmodules = async (params?: ListControlTowerSubmodulesParams, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerSubmodule[]> => {
+
+  return customFetch<ControlTowerSubmodule[]>(getListControlTowerSubmodulesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListControlTowerSubmodulesQueryKey = (params?: ListControlTowerSubmodulesParams,) => {
+    return [
+    `/api/control-tower/submodules`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListControlTowerSubmodulesQueryOptions = <TData = Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError = ErrorType<unknown>>(params?: ListControlTowerSubmodulesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListControlTowerSubmodulesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listControlTowerSubmodules>>> = ({ signal }) => listControlTowerSubmodules(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListControlTowerSubmodulesQueryResult = NonNullable<Awaited<ReturnType<typeof listControlTowerSubmodules>>>
+export type ListControlTowerSubmodulesQueryError = ErrorType<unknown>
+
+
+export function useListControlTowerSubmodules<TData = Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListControlTowerSubmodulesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerSubmodules>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerSubmodules>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerSubmodules<TData = Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError = ErrorType<unknown>>(
+ params?: ListControlTowerSubmodulesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerSubmodules>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerSubmodules>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerSubmodules<TData = Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError = ErrorType<unknown>>(
+ params?: ListControlTowerSubmodulesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List registered module submodules
+ */
+
+export function useListControlTowerSubmodules<TData = Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError = ErrorType<unknown>>(
+ params?: ListControlTowerSubmodulesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerSubmodules>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListControlTowerSubmodulesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateControlTowerSubmoduleUrl = () => {
+
+
+
+
+  return `/api/control-tower/submodules`
+}
+
+/**
+ * @summary Register a module submodule
+ */
+export const createControlTowerSubmodule = async (controlTowerSubmoduleInput: ControlTowerSubmoduleInput, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerSubmodule> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerSubmodule>(getCreateControlTowerSubmoduleUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(controlTowerSubmoduleInput)
+  }
+);}
+
+
+
+
+
+export const getCreateControlTowerSubmoduleMutationKey = () => ['createControlTowerSubmodule'] as const;
+
+export const getCreateControlTowerSubmoduleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createControlTowerSubmodule>>, TError,CreateControlTowerSubmoduleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createControlTowerSubmodule>>, TError,CreateControlTowerSubmoduleMutationVariables, TContext> => {
+
+const mutationKey = getCreateControlTowerSubmoduleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createControlTowerSubmodule>>, CreateControlTowerSubmoduleMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createControlTowerSubmodule(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateControlTowerSubmoduleMutationResult = NonNullable<Awaited<ReturnType<typeof createControlTowerSubmodule>>>
+    export type CreateControlTowerSubmoduleMutationBody = BodyType<ControlTowerSubmoduleInput>
+    export type CreateControlTowerSubmoduleMutationError = ErrorType<unknown>
+    export type CreateControlTowerSubmoduleMutationVariables = {data: BodyType<ControlTowerSubmoduleInput>}
+
+    /**
+ * @summary Register a module submodule
+ */
+export const useCreateControlTowerSubmodule = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createControlTowerSubmodule>>, TError,CreateControlTowerSubmoduleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createControlTowerSubmodule>>,
+        TError,
+        CreateControlTowerSubmoduleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateControlTowerSubmoduleMutationOptions(options), queryClient);
+    }
+
+export const getUpdateControlTowerSubmoduleUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/submodules/${id}`
+}
+
+/**
+ * @summary Update submodule metadata or lifecycle
+ */
+export const updateControlTowerSubmodule = async (id: string,
+    controlTowerSubmoduleUpdate: ControlTowerSubmoduleUpdate, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerSubmodule> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerSubmodule>(getUpdateControlTowerSubmoduleUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(controlTowerSubmoduleUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateControlTowerSubmoduleMutationKey = () => ['updateControlTowerSubmodule'] as const;
+
+export const getUpdateControlTowerSubmoduleMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerSubmodule>>, TError,UpdateControlTowerSubmoduleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerSubmodule>>, TError,UpdateControlTowerSubmoduleMutationVariables, TContext> => {
+
+const mutationKey = getUpdateControlTowerSubmoduleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateControlTowerSubmodule>>, UpdateControlTowerSubmoduleMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateControlTowerSubmodule(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateControlTowerSubmoduleMutationResult = NonNullable<Awaited<ReturnType<typeof updateControlTowerSubmodule>>>
+    export type UpdateControlTowerSubmoduleMutationBody = BodyType<ControlTowerSubmoduleUpdate>
+    export type UpdateControlTowerSubmoduleMutationError = ErrorType<void>
+    export type UpdateControlTowerSubmoduleMutationVariables = {id: string;data: BodyType<ControlTowerSubmoduleUpdate>}
+
+    /**
+ * @summary Update submodule metadata or lifecycle
+ */
+export const useUpdateControlTowerSubmodule = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateControlTowerSubmodule>>, TError,UpdateControlTowerSubmoduleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateControlTowerSubmodule>>,
+        TError,
+        UpdateControlTowerSubmoduleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateControlTowerSubmoduleMutationOptions(options), queryClient);
+    }
+
+export const getListControlTowerPlansUrl = () => {
+
+
+
+
+  return `/api/control-tower/plans`
+}
+
+/**
+ * @summary List plan definitions and latest versions
+ */
+export const listControlTowerPlans = async ( options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerPlan[]> => {
+
+  return customFetch<ControlTowerPlan[]>(getListControlTowerPlansUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListControlTowerPlansQueryKey = () => {
+    return [
+    `/api/control-tower/plans`
+    ] as const;
+    }
+
+
+export const getListControlTowerPlansQueryOptions = <TData = Awaited<ReturnType<typeof listControlTowerPlans>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlans>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListControlTowerPlansQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listControlTowerPlans>>> = ({ signal }) => listControlTowerPlans({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlans>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListControlTowerPlansQueryResult = NonNullable<Awaited<ReturnType<typeof listControlTowerPlans>>>
+export type ListControlTowerPlansQueryError = ErrorType<unknown>
+
+
+export function useListControlTowerPlans<TData = Awaited<ReturnType<typeof listControlTowerPlans>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlans>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerPlans>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerPlans>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerPlans<TData = Awaited<ReturnType<typeof listControlTowerPlans>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlans>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerPlans>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerPlans>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerPlans<TData = Awaited<ReturnType<typeof listControlTowerPlans>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlans>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List plan definitions and latest versions
+ */
+
+export function useListControlTowerPlans<TData = Awaited<ReturnType<typeof listControlTowerPlans>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlans>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListControlTowerPlansQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateControlTowerPlanUrl = () => {
+
+
+
+
+  return `/api/control-tower/plans`
+}
+
+/**
+ * @summary Create a draft plan and its first immutable version
+ */
+export const createControlTowerPlan = async (controlTowerPlanInput: ControlTowerPlanInput, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerPlan> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerPlan>(getCreateControlTowerPlanUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(controlTowerPlanInput)
+  }
+);}
+
+
+
+
+
+export const getCreateControlTowerPlanMutationKey = () => ['createControlTowerPlan'] as const;
+
+export const getCreateControlTowerPlanMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createControlTowerPlan>>, TError,CreateControlTowerPlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createControlTowerPlan>>, TError,CreateControlTowerPlanMutationVariables, TContext> => {
+
+const mutationKey = getCreateControlTowerPlanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createControlTowerPlan>>, CreateControlTowerPlanMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createControlTowerPlan(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateControlTowerPlanMutationResult = NonNullable<Awaited<ReturnType<typeof createControlTowerPlan>>>
+    export type CreateControlTowerPlanMutationBody = BodyType<ControlTowerPlanInput>
+    export type CreateControlTowerPlanMutationError = ErrorType<unknown>
+    export type CreateControlTowerPlanMutationVariables = {data: BodyType<ControlTowerPlanInput>}
+
+    /**
+ * @summary Create a draft plan and its first immutable version
+ */
+export const useCreateControlTowerPlan = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createControlTowerPlan>>, TError,CreateControlTowerPlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createControlTowerPlan>>,
+        TError,
+        CreateControlTowerPlanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateControlTowerPlanMutationOptions(options), queryClient);
+    }
+
+export const getListControlTowerPlanVersionsUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/plans/${id}/versions`
+}
+
+/**
+ * @summary List immutable plan versions
+ */
+export const listControlTowerPlanVersions = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerPlanVersion[]> => {
+
+  return customFetch<ControlTowerPlanVersion[]>(getListControlTowerPlanVersionsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListControlTowerPlanVersionsQueryKey = (id: string,) => {
+    return [
+    `/api/control-tower/plans/${id}/versions`
+    ] as const;
+    }
+
+
+export const getListControlTowerPlanVersionsQueryOptions = <TData = Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListControlTowerPlanVersionsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listControlTowerPlanVersions>>> = ({ signal }) => listControlTowerPlanVersions(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListControlTowerPlanVersionsQueryResult = NonNullable<Awaited<ReturnType<typeof listControlTowerPlanVersions>>>
+export type ListControlTowerPlanVersionsQueryError = ErrorType<void>
+
+
+export function useListControlTowerPlanVersions<TData = Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError = ErrorType<void>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerPlanVersions>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerPlanVersions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerPlanVersions<TData = Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerPlanVersions>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerPlanVersions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerPlanVersions<TData = Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List immutable plan versions
+ */
+
+export function useListControlTowerPlanVersions<TData = Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerPlanVersions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListControlTowerPlanVersionsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateControlTowerPlanVersionUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/plans/${id}/versions`
+}
+
+/**
+ * @summary Create a new draft version without changing existing grants
+ */
+export const createControlTowerPlanVersion = async (id: string,
+    controlTowerPlanVersionInput: ControlTowerPlanVersionInput, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerPlanVersion> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerPlanVersion>(getCreateControlTowerPlanVersionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(controlTowerPlanVersionInput)
+  }
+);}
+
+
+
+
+
+export const getCreateControlTowerPlanVersionMutationKey = () => ['createControlTowerPlanVersion'] as const;
+
+export const getCreateControlTowerPlanVersionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createControlTowerPlanVersion>>, TError,CreateControlTowerPlanVersionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createControlTowerPlanVersion>>, TError,CreateControlTowerPlanVersionMutationVariables, TContext> => {
+
+const mutationKey = getCreateControlTowerPlanVersionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createControlTowerPlanVersion>>, CreateControlTowerPlanVersionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createControlTowerPlanVersion(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateControlTowerPlanVersionMutationResult = NonNullable<Awaited<ReturnType<typeof createControlTowerPlanVersion>>>
+    export type CreateControlTowerPlanVersionMutationBody = BodyType<ControlTowerPlanVersionInput>
+    export type CreateControlTowerPlanVersionMutationError = ErrorType<void>
+    export type CreateControlTowerPlanVersionMutationVariables = {id: string;data: BodyType<ControlTowerPlanVersionInput>}
+
+    /**
+ * @summary Create a new draft version without changing existing grants
+ */
+export const useCreateControlTowerPlanVersion = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createControlTowerPlanVersion>>, TError,CreateControlTowerPlanVersionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createControlTowerPlanVersion>>,
+        TError,
+        CreateControlTowerPlanVersionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateControlTowerPlanVersionMutationOptions(options), queryClient);
+    }
+
+export const getRetireControlTowerPlanUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/plans/${id}/retire`
+}
+
+/**
+ * @summary Retire a plan from future entitlement grants
+ */
+export const retireControlTowerPlan = async (id: string,
+    controlTowerReasonInput: ControlTowerReasonInput, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerPlan> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerPlan>(getRetireControlTowerPlanUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(controlTowerReasonInput)
+  }
+);}
+
+
+
+
+
+export const getRetireControlTowerPlanMutationKey = () => ['retireControlTowerPlan'] as const;
+
+export const getRetireControlTowerPlanMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireControlTowerPlan>>, TError,RetireControlTowerPlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retireControlTowerPlan>>, TError,RetireControlTowerPlanMutationVariables, TContext> => {
+
+const mutationKey = getRetireControlTowerPlanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retireControlTowerPlan>>, RetireControlTowerPlanMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  retireControlTowerPlan(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetireControlTowerPlanMutationResult = NonNullable<Awaited<ReturnType<typeof retireControlTowerPlan>>>
+    export type RetireControlTowerPlanMutationBody = BodyType<ControlTowerReasonInput>
+    export type RetireControlTowerPlanMutationError = ErrorType<void>
+    export type RetireControlTowerPlanMutationVariables = {id: string;data: BodyType<ControlTowerReasonInput>}
+
+    /**
+ * @summary Retire a plan from future entitlement grants
+ */
+export const useRetireControlTowerPlan = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireControlTowerPlan>>, TError,RetireControlTowerPlanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof retireControlTowerPlan>>,
+        TError,
+        RetireControlTowerPlanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRetireControlTowerPlanMutationOptions(options), queryClient);
+    }
+
+export const getApproveControlTowerPlanVersionUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/plan-versions/${id}/approve`
+}
+
+/**
+ * @summary Approve a plan version for future entitlement grants
+ */
+export const approveControlTowerPlanVersion = async (id: string,
+    controlTowerReasonInput: ControlTowerReasonInput, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerPlanVersion> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerPlanVersion>(getApproveControlTowerPlanVersionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(controlTowerReasonInput)
+  }
+);}
+
+
+
+
+
+export const getApproveControlTowerPlanVersionMutationKey = () => ['approveControlTowerPlanVersion'] as const;
+
+export const getApproveControlTowerPlanVersionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveControlTowerPlanVersion>>, TError,ApproveControlTowerPlanVersionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveControlTowerPlanVersion>>, TError,ApproveControlTowerPlanVersionMutationVariables, TContext> => {
+
+const mutationKey = getApproveControlTowerPlanVersionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveControlTowerPlanVersion>>, ApproveControlTowerPlanVersionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  approveControlTowerPlanVersion(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveControlTowerPlanVersionMutationResult = NonNullable<Awaited<ReturnType<typeof approveControlTowerPlanVersion>>>
+    export type ApproveControlTowerPlanVersionMutationBody = BodyType<ControlTowerReasonInput>
+    export type ApproveControlTowerPlanVersionMutationError = ErrorType<void>
+    export type ApproveControlTowerPlanVersionMutationVariables = {id: string;data: BodyType<ControlTowerReasonInput>}
+
+    /**
+ * @summary Approve a plan version for future entitlement grants
+ */
+export const useApproveControlTowerPlanVersion = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveControlTowerPlanVersion>>, TError,ApproveControlTowerPlanVersionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof approveControlTowerPlanVersion>>,
+        TError,
+        ApproveControlTowerPlanVersionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveControlTowerPlanVersionMutationOptions(options), queryClient);
+    }
+
+export const getRetireControlTowerPlanVersionUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/plan-versions/${id}/retire`
+}
+
+/**
+ * @summary Retire a version from new grants without revoking existing access
+ */
+export const retireControlTowerPlanVersion = async (id: string,
+    controlTowerReasonInput: ControlTowerReasonInput, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerPlanVersion> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerPlanVersion>(getRetireControlTowerPlanVersionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(controlTowerReasonInput)
+  }
+);}
+
+
+
+
+
+export const getRetireControlTowerPlanVersionMutationKey = () => ['retireControlTowerPlanVersion'] as const;
+
+export const getRetireControlTowerPlanVersionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireControlTowerPlanVersion>>, TError,RetireControlTowerPlanVersionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retireControlTowerPlanVersion>>, TError,RetireControlTowerPlanVersionMutationVariables, TContext> => {
+
+const mutationKey = getRetireControlTowerPlanVersionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retireControlTowerPlanVersion>>, RetireControlTowerPlanVersionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  retireControlTowerPlanVersion(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetireControlTowerPlanVersionMutationResult = NonNullable<Awaited<ReturnType<typeof retireControlTowerPlanVersion>>>
+    export type RetireControlTowerPlanVersionMutationBody = BodyType<ControlTowerReasonInput>
+    export type RetireControlTowerPlanVersionMutationError = ErrorType<void>
+    export type RetireControlTowerPlanVersionMutationVariables = {id: string;data: BodyType<ControlTowerReasonInput>}
+
+    /**
+ * @summary Retire a version from new grants without revoking existing access
+ */
+export const useRetireControlTowerPlanVersion = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retireControlTowerPlanVersion>>, TError,RetireControlTowerPlanVersionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof retireControlTowerPlanVersion>>,
+        TError,
+        RetireControlTowerPlanVersionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRetireControlTowerPlanVersionMutationOptions(options), queryClient);
+    }
+
+export const getListControlTowerEntitlementsUrl = (params: ListControlTowerEntitlementsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/control-tower/entitlements?${stringifiedParams}` : `/api/control-tower/entitlements`
+}
+
+/**
+ * @summary List entitlement grants for an account
+ */
+export const listControlTowerEntitlements = async (params: ListControlTowerEntitlementsParams, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerEntitlement[]> => {
+
+  return customFetch<ControlTowerEntitlement[]>(getListControlTowerEntitlementsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListControlTowerEntitlementsQueryKey = (params?: ListControlTowerEntitlementsParams,) => {
+    return [
+    `/api/control-tower/entitlements`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListControlTowerEntitlementsQueryOptions = <TData = Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError = ErrorType<unknown>>(params: ListControlTowerEntitlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListControlTowerEntitlementsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listControlTowerEntitlements>>> = ({ signal }) => listControlTowerEntitlements(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListControlTowerEntitlementsQueryResult = NonNullable<Awaited<ReturnType<typeof listControlTowerEntitlements>>>
+export type ListControlTowerEntitlementsQueryError = ErrorType<unknown>
+
+
+export function useListControlTowerEntitlements<TData = Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError = ErrorType<unknown>>(
+ params: ListControlTowerEntitlementsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerEntitlements>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerEntitlements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerEntitlements<TData = Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError = ErrorType<unknown>>(
+ params: ListControlTowerEntitlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerEntitlements>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerEntitlements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerEntitlements<TData = Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError = ErrorType<unknown>>(
+ params: ListControlTowerEntitlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List entitlement grants for an account
+ */
+
+export function useListControlTowerEntitlements<TData = Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError = ErrorType<unknown>>(
+ params: ListControlTowerEntitlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListControlTowerEntitlementsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateControlTowerEntitlementUrl = () => {
+
+
+
+
+  return `/api/control-tower/entitlements`
+}
+
+/**
+ * @summary Grant a plan or specific product capability
+ */
+export const createControlTowerEntitlement = async (controlTowerEntitlementInput: ControlTowerEntitlementInput, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerEntitlement[]> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerEntitlement[]>(getCreateControlTowerEntitlementUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(controlTowerEntitlementInput)
+  }
+);}
+
+
+
+
+
+export const getCreateControlTowerEntitlementMutationKey = () => ['createControlTowerEntitlement'] as const;
+
+export const getCreateControlTowerEntitlementMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createControlTowerEntitlement>>, TError,CreateControlTowerEntitlementMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createControlTowerEntitlement>>, TError,CreateControlTowerEntitlementMutationVariables, TContext> => {
+
+const mutationKey = getCreateControlTowerEntitlementMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createControlTowerEntitlement>>, CreateControlTowerEntitlementMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createControlTowerEntitlement(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateControlTowerEntitlementMutationResult = NonNullable<Awaited<ReturnType<typeof createControlTowerEntitlement>>>
+    export type CreateControlTowerEntitlementMutationBody = BodyType<ControlTowerEntitlementInput>
+    export type CreateControlTowerEntitlementMutationError = ErrorType<void>
+    export type CreateControlTowerEntitlementMutationVariables = {data: BodyType<ControlTowerEntitlementInput>}
+
+    /**
+ * @summary Grant a plan or specific product capability
+ */
+export const useCreateControlTowerEntitlement = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createControlTowerEntitlement>>, TError,CreateControlTowerEntitlementMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createControlTowerEntitlement>>,
+        TError,
+        CreateControlTowerEntitlementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateControlTowerEntitlementMutationOptions(options), queryClient);
+    }
+
+export const getTransitionControlTowerEntitlementUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/entitlements/${id}/transitions`
+}
+
+/**
+ * @summary Suspend, reactivate, or revoke a grant with concurrency protection
+ */
+export const transitionControlTowerEntitlement = async (id: string,
+    controlTowerEntitlementTransitionInput: ControlTowerEntitlementTransitionInput, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerEntitlement> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ControlTowerEntitlement>(getTransitionControlTowerEntitlementUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(controlTowerEntitlementTransitionInput)
+  }
+);}
+
+
+
+
+
+export const getTransitionControlTowerEntitlementMutationKey = () => ['transitionControlTowerEntitlement'] as const;
+
+export const getTransitionControlTowerEntitlementMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionControlTowerEntitlement>>, TError,TransitionControlTowerEntitlementMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof transitionControlTowerEntitlement>>, TError,TransitionControlTowerEntitlementMutationVariables, TContext> => {
+
+const mutationKey = getTransitionControlTowerEntitlementMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof transitionControlTowerEntitlement>>, TransitionControlTowerEntitlementMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  transitionControlTowerEntitlement(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TransitionControlTowerEntitlementMutationResult = NonNullable<Awaited<ReturnType<typeof transitionControlTowerEntitlement>>>
+    export type TransitionControlTowerEntitlementMutationBody = BodyType<ControlTowerEntitlementTransitionInput>
+    export type TransitionControlTowerEntitlementMutationError = ErrorType<void>
+    export type TransitionControlTowerEntitlementMutationVariables = {id: string;data: BodyType<ControlTowerEntitlementTransitionInput>}
+
+    /**
+ * @summary Suspend, reactivate, or revoke a grant with concurrency protection
+ */
+export const useTransitionControlTowerEntitlement = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transitionControlTowerEntitlement>>, TError,TransitionControlTowerEntitlementMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof transitionControlTowerEntitlement>>,
+        TError,
+        TransitionControlTowerEntitlementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTransitionControlTowerEntitlementMutationOptions(options), queryClient);
+    }
+
+export const getListControlTowerEntitlementHistoryUrl = (id: string,) => {
+
+
+
+
+  return `/api/control-tower/entitlements/${id}/history`
+}
+
+/**
+ * @summary Read immutable grant and state-transition history
+ */
+export const listControlTowerEntitlementHistory = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerEntitlementEvent[]> => {
+
+  return customFetch<ControlTowerEntitlementEvent[]>(getListControlTowerEntitlementHistoryUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListControlTowerEntitlementHistoryQueryKey = (id: string,) => {
+    return [
+    `/api/control-tower/entitlements/${id}/history`
+    ] as const;
+    }
+
+
+export const getListControlTowerEntitlementHistoryQueryOptions = <TData = Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListControlTowerEntitlementHistoryQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>> = ({ signal }) => listControlTowerEntitlementHistory(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListControlTowerEntitlementHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>>
+export type ListControlTowerEntitlementHistoryQueryError = ErrorType<void>
+
+
+export function useListControlTowerEntitlementHistory<TData = Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError = ErrorType<void>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerEntitlementHistory<TData = Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>,
+          TError,
+          Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListControlTowerEntitlementHistory<TData = Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read immutable grant and state-transition history
+ */
+
+export function useListControlTowerEntitlementHistory<TData = Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listControlTowerEntitlementHistory>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListControlTowerEntitlementHistoryQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getResolveControlTowerEntitlementsUrl = (params: ResolveControlTowerEntitlementsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/control-tower/entitlements/resolve?${stringifiedParams}` : `/api/control-tower/entitlements/resolve`
+}
+
+/**
+ * @summary Resolve effective access and limits for an account resource
+ */
+export const resolveControlTowerEntitlements = async (params: ResolveControlTowerEntitlementsParams, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerEntitlementDecision> => {
+
+  return customFetch<ControlTowerEntitlementDecision>(getResolveControlTowerEntitlementsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getResolveControlTowerEntitlementsQueryKey = (params?: ResolveControlTowerEntitlementsParams,) => {
+    return [
+    `/api/control-tower/entitlements/resolve`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getResolveControlTowerEntitlementsQueryOptions = <TData = Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError = ErrorType<void>>(params: ResolveControlTowerEntitlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getResolveControlTowerEntitlementsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof resolveControlTowerEntitlements>>> = ({ signal }) => resolveControlTowerEntitlements(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ResolveControlTowerEntitlementsQueryResult = NonNullable<Awaited<ReturnType<typeof resolveControlTowerEntitlements>>>
+export type ResolveControlTowerEntitlementsQueryError = ErrorType<void>
+
+
+export function useResolveControlTowerEntitlements<TData = Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError = ErrorType<void>>(
+ params: ResolveControlTowerEntitlementsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof resolveControlTowerEntitlements>>,
+          TError,
+          Awaited<ReturnType<typeof resolveControlTowerEntitlements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useResolveControlTowerEntitlements<TData = Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError = ErrorType<void>>(
+ params: ResolveControlTowerEntitlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof resolveControlTowerEntitlements>>,
+          TError,
+          Awaited<ReturnType<typeof resolveControlTowerEntitlements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useResolveControlTowerEntitlements<TData = Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError = ErrorType<void>>(
+ params: ResolveControlTowerEntitlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Resolve effective access and limits for an account resource
+ */
+
+export function useResolveControlTowerEntitlements<TData = Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError = ErrorType<void>>(
+ params: ResolveControlTowerEntitlementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof resolveControlTowerEntitlements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getResolveControlTowerEntitlementsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListControlTowerPartnersUrl = () => {
 

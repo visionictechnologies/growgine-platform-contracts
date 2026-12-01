@@ -288,6 +288,412 @@ export interface ControlTowerModuleUpdate {
   productIds?: string[];
 }
 
+export type ControlTowerSubmoduleStatus = typeof ControlTowerSubmoduleStatus[keyof typeof ControlTowerSubmoduleStatus];
+
+
+export const ControlTowerSubmoduleStatus = {
+  draft: 'draft',
+  registered: 'registered',
+  suspended: 'suspended',
+  retired: 'retired',
+} as const;
+
+export interface ControlTowerSubmodule {
+  id: string;
+  moduleId: string;
+  key: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  status: ControlTowerSubmoduleStatus;
+  dependencies: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ControlTowerSubmoduleInputStatus = typeof ControlTowerSubmoduleInputStatus[keyof typeof ControlTowerSubmoduleInputStatus];
+
+
+export const ControlTowerSubmoduleInputStatus = {
+  draft: 'draft',
+  registered: 'registered',
+  suspended: 'suspended',
+  retired: 'retired',
+} as const;
+
+export interface ControlTowerSubmoduleInput {
+  moduleId: string;
+  /**
+     * @minLength 2
+     * @maxLength 80
+     * @pattern ^[a-z0-9-]+$
+     */
+  key: string;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  name: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description?: string | null;
+  status: ControlTowerSubmoduleInputStatus;
+  /** @items.maxLength 80 */
+  dependencies: string[];
+}
+
+export type ControlTowerSubmoduleUpdateStatus = typeof ControlTowerSubmoduleUpdateStatus[keyof typeof ControlTowerSubmoduleUpdateStatus];
+
+
+export const ControlTowerSubmoduleUpdateStatus = {
+  draft: 'draft',
+  registered: 'registered',
+  suspended: 'suspended',
+  retired: 'retired',
+} as const;
+
+export interface ControlTowerSubmoduleUpdate {
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  name?: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description?: string | null;
+  status?: ControlTowerSubmoduleUpdateStatus;
+  /** @items.maxLength 80 */
+  dependencies?: string[];
+}
+
+export interface ControlTowerPlanItem {
+  productId: string;
+  /** @nullable */
+  moduleId: string | null;
+  /** @nullable */
+  submoduleId: string | null;
+  /** @items.maxLength 80 */
+  includedFeatures: string[];
+}
+
+export type ControlTowerPlanLimitsUsageLimits = {[key: string]: number};
+
+export interface ControlTowerPlanLimits {
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  userLimit: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  branchLimit: number | null;
+  /**
+     * @minimum 1
+     * @nullable
+     */
+  customerLimit: number | null;
+  usageLimits: ControlTowerPlanLimitsUsageLimits;
+}
+
+export type ControlTowerPlanVersionStatus = typeof ControlTowerPlanVersionStatus[keyof typeof ControlTowerPlanVersionStatus];
+
+
+export const ControlTowerPlanVersionStatus = {
+  draft: 'draft',
+  approved: 'approved',
+  retired: 'retired',
+} as const;
+
+export interface ControlTowerPlanVersion {
+  id: string;
+  planId: string;
+  /** @minimum 1 */
+  version: number;
+  status: ControlTowerPlanVersionStatus;
+  /** @nullable */
+  description?: string | null;
+  limits: ControlTowerPlanLimits;
+  allowedPartnerTiers: string[];
+  allowedCustomerTypes: string[];
+  items: ControlTowerPlanItem[];
+  /** @nullable */
+  approvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ControlTowerPlanVersionInput {
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description?: string | null;
+  limits: ControlTowerPlanLimits;
+  /**
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  allowedPartnerTiers: string[];
+  /**
+     * @items.minLength 1
+     * @items.maxLength 80
+     */
+  allowedCustomerTypes: string[];
+  /** @minItems 1 */
+  items: ControlTowerPlanItem[];
+}
+
+export type ControlTowerPlanStatus = typeof ControlTowerPlanStatus[keyof typeof ControlTowerPlanStatus];
+
+
+export const ControlTowerPlanStatus = {
+  draft: 'draft',
+  active: 'active',
+  retired: 'retired',
+} as const;
+
+export interface ControlTowerPlan {
+  id: string;
+  key: string;
+  name: string;
+  /** @nullable */
+  description?: string | null;
+  status: ControlTowerPlanStatus;
+  latestVersion: ControlTowerPlanVersion | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ControlTowerPlanInput {
+  /**
+     * @minLength 2
+     * @maxLength 80
+     * @pattern ^[a-z0-9-]+$
+     */
+  key: string;
+  /**
+     * @minLength 2
+     * @maxLength 120
+     */
+  name: string;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  description?: string | null;
+  version: ControlTowerPlanVersionInput;
+}
+
+export interface ControlTowerReasonInput {
+  /**
+     * @minLength 3
+     * @maxLength 1000
+     */
+  reason: string;
+}
+
+export type ControlTowerEntitlementScopeType = typeof ControlTowerEntitlementScopeType[keyof typeof ControlTowerEntitlementScopeType];
+
+
+export const ControlTowerEntitlementScopeType = {
+  partner: 'partner',
+  customer: 'customer',
+} as const;
+
+export type ControlTowerEntitlementSource = typeof ControlTowerEntitlementSource[keyof typeof ControlTowerEntitlementSource];
+
+
+export const ControlTowerEntitlementSource = {
+  super_admin: 'super_admin',
+  plan: 'plan',
+  trial: 'trial',
+  complimentary: 'complimentary',
+  contract: 'contract',
+  temporary: 'temporary',
+  partner: 'partner',
+} as const;
+
+export type ControlTowerEntitlementStatus = typeof ControlTowerEntitlementStatus[keyof typeof ControlTowerEntitlementStatus];
+
+
+export const ControlTowerEntitlementStatus = {
+  scheduled: 'scheduled',
+  active: 'active',
+  suspended: 'suspended',
+  revoked: 'revoked',
+  expired: 'expired',
+} as const;
+
+export type ControlTowerEntitlementEffectiveStatus = typeof ControlTowerEntitlementEffectiveStatus[keyof typeof ControlTowerEntitlementEffectiveStatus];
+
+
+export const ControlTowerEntitlementEffectiveStatus = {
+  scheduled: 'scheduled',
+  active: 'active',
+  suspended: 'suspended',
+  revoked: 'revoked',
+  expired: 'expired',
+  unavailable: 'unavailable',
+} as const;
+
+export interface ControlTowerEntitlement {
+  id: string;
+  scopeType: ControlTowerEntitlementScopeType;
+  scopeId: string;
+  /** @nullable */
+  grantingPartnerId: string | null;
+  productId: string;
+  /** @nullable */
+  moduleId: string | null;
+  /** @nullable */
+  submoduleId: string | null;
+  /** @nullable */
+  planVersionId: string | null;
+  source: ControlTowerEntitlementSource;
+  status: ControlTowerEntitlementStatus;
+  startsAt: string;
+  /** @nullable */
+  expiresAt: string | null;
+  idempotencyKey: string;
+  /** @minimum 1 */
+  version: number;
+  grantedByEmail: string;
+  reason: string;
+  createdAt: string;
+  updatedAt: string;
+  effectiveStatus: ControlTowerEntitlementEffectiveStatus;
+}
+
+export type ControlTowerEntitlementInputScopeType = typeof ControlTowerEntitlementInputScopeType[keyof typeof ControlTowerEntitlementInputScopeType];
+
+
+export const ControlTowerEntitlementInputScopeType = {
+  partner: 'partner',
+  customer: 'customer',
+} as const;
+
+export type ControlTowerEntitlementInputSource = typeof ControlTowerEntitlementInputSource[keyof typeof ControlTowerEntitlementInputSource];
+
+
+export const ControlTowerEntitlementInputSource = {
+  super_admin: 'super_admin',
+  plan: 'plan',
+  trial: 'trial',
+  complimentary: 'complimentary',
+  contract: 'contract',
+  temporary: 'temporary',
+  partner: 'partner',
+} as const;
+
+export interface ControlTowerEntitlementInput {
+  scopeType: ControlTowerEntitlementInputScopeType;
+  scopeId: string;
+  /** @nullable */
+  grantingPartnerId?: string | null;
+  /** @nullable */
+  productId?: string | null;
+  /** @nullable */
+  moduleId?: string | null;
+  /** @nullable */
+  submoduleId?: string | null;
+  /** @nullable */
+  planVersionId?: string | null;
+  source: ControlTowerEntitlementInputSource;
+  startsAt: string;
+  /** @nullable */
+  expiresAt?: string | null;
+  /**
+     * @minLength 8
+     * @maxLength 160
+     */
+  idempotencyKey: string;
+  /**
+     * @minLength 3
+     * @maxLength 1000
+     */
+  reason: string;
+}
+
+export type ControlTowerEntitlementTransitionInputStatus = typeof ControlTowerEntitlementTransitionInputStatus[keyof typeof ControlTowerEntitlementTransitionInputStatus];
+
+
+export const ControlTowerEntitlementTransitionInputStatus = {
+  active: 'active',
+  suspended: 'suspended',
+  revoked: 'revoked',
+} as const;
+
+export interface ControlTowerEntitlementTransitionInput {
+  status: ControlTowerEntitlementTransitionInputStatus;
+  /** @minimum 1 */
+  expectedVersion: number;
+  /**
+     * @minLength 3
+     * @maxLength 1000
+     */
+  reason: string;
+}
+
+/**
+ * @nullable
+ */
+export type ControlTowerEntitlementEventBeforeState = { [key: string]: unknown } | null;
+
+export type ControlTowerEntitlementEventAfterState = { [key: string]: unknown };
+
+export interface ControlTowerEntitlementEvent {
+  id: string;
+  grantId: string;
+  actorEmail: string;
+  action: string;
+  reason: string;
+  /** @nullable */
+  beforeState: ControlTowerEntitlementEventBeforeState;
+  afterState: ControlTowerEntitlementEventAfterState;
+  createdAt: string;
+}
+
+export type ControlTowerEntitlementDecisionStatus = typeof ControlTowerEntitlementDecisionStatus[keyof typeof ControlTowerEntitlementDecisionStatus];
+
+
+export const ControlTowerEntitlementDecisionStatus = {
+  active: 'active',
+  scheduled: 'scheduled',
+  suspended: 'suspended',
+  expired: 'expired',
+  revoked: 'revoked',
+  unavailable: 'unavailable',
+} as const;
+
+export type ControlTowerEntitlementDecisionScopeType = typeof ControlTowerEntitlementDecisionScopeType[keyof typeof ControlTowerEntitlementDecisionScopeType];
+
+
+export const ControlTowerEntitlementDecisionScopeType = {
+  partner: 'partner',
+  customer: 'customer',
+} as const;
+
+export interface ControlTowerEntitlementDecision {
+  allowed: boolean;
+  status: ControlTowerEntitlementDecisionStatus;
+  reason: string;
+  scopeType: ControlTowerEntitlementDecisionScopeType;
+  scopeId: string;
+  productId: string;
+  /** @nullable */
+  moduleId: string | null;
+  /** @nullable */
+  submoduleId: string | null;
+  matchedGrantIds: string[];
+  limits: ControlTowerPlanLimits;
+}
+
 export type ControlTowerPartnerStatus = typeof ControlTowerPartnerStatus[keyof typeof ControlTowerPartnerStatus];
 
 
@@ -305,6 +711,7 @@ export interface ControlTowerPartner {
   contactEmail?: string | null;
   /** @nullable */
   parentPartnerId?: string | null;
+  tier: string;
   status: ControlTowerPartnerStatus;
   createdAt: string;
   updatedAt: string;
@@ -333,6 +740,11 @@ export interface ControlTowerPartnerInput {
   contactEmail?: string | null;
   /** @nullable */
   parentPartnerId?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  tier?: string;
   status: ControlTowerPartnerInputStatus;
 }
 
@@ -359,6 +771,11 @@ export interface ControlTowerPartnerUpdate {
   contactEmail?: string | null;
   /** @nullable */
   parentPartnerId?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  tier?: string;
   status?: ControlTowerPartnerUpdateStatus;
 }
 
@@ -379,6 +796,7 @@ export interface ControlTowerCustomer {
   contactEmail?: string | null;
   /** @nullable */
   partnerId?: string | null;
+  customerType: string;
   /** @nullable */
   notes?: string | null;
   status: ControlTowerCustomerStatus;
@@ -410,6 +828,11 @@ export interface ControlTowerCustomerInput {
   /** @nullable */
   partnerId?: string | null;
   /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  customerType?: string;
+  /**
      * @maxLength 2000
      * @nullable
      */
@@ -440,6 +863,11 @@ export interface ControlTowerCustomerUpdate {
   contactEmail?: string | null;
   /** @nullable */
   partnerId?: string | null;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  customerType?: string;
   /**
      * @maxLength 2000
      * @nullable
@@ -581,4 +1009,37 @@ export type ListControlTowerActivityParams = {
  */
 limit?: number;
 };
+
+export type ListControlTowerSubmodulesParams = {
+moduleId?: string;
+};
+
+export type ListControlTowerEntitlementsParams = {
+scopeType: ListControlTowerEntitlementsScopeType;
+scopeId: string;
+};
+
+export type ListControlTowerEntitlementsScopeType = typeof ListControlTowerEntitlementsScopeType[keyof typeof ListControlTowerEntitlementsScopeType];
+
+
+export const ListControlTowerEntitlementsScopeType = {
+  partner: 'partner',
+  customer: 'customer',
+} as const;
+
+export type ResolveControlTowerEntitlementsParams = {
+scopeType: ResolveControlTowerEntitlementsScopeType;
+scopeId: string;
+productId: string;
+moduleId?: string;
+submoduleId?: string;
+};
+
+export type ResolveControlTowerEntitlementsScopeType = typeof ResolveControlTowerEntitlementsScopeType[keyof typeof ResolveControlTowerEntitlementsScopeType];
+
+
+export const ResolveControlTowerEntitlementsScopeType = {
+  partner: 'partner',
+  customer: 'customer',
+} as const;
 

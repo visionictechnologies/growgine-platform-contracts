@@ -16,6 +16,7 @@ export interface ControlTowerCustomer {
   contactEmail?: string | null;
   /** @nullable */
   partnerId?: string | null;
+  customerType: string;
   /** @nullable */
   notes?: string | null;
   status: ControlTowerCustomerStatus;

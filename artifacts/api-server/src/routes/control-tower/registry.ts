@@ -11,18 +11,26 @@ import {
   controlTowerModules,
   controlTowerProductModules,
   controlTowerProducts,
+  controlTowerSubmodules,
   db,
 } from "@workspace/db";
 import {
   CreateControlTowerModuleBody,
   CreateControlTowerModuleResponse,
+  CreateControlTowerSubmoduleBody,
+  CreateControlTowerSubmoduleResponse,
   CreateControlTowerProductBody,
   CreateControlTowerProductResponse,
   ListControlTowerModulesResponse,
   ListControlTowerProductsResponse,
+  ListControlTowerSubmodulesQueryParams,
+  ListControlTowerSubmodulesResponse,
   UpdateControlTowerModuleBody,
   UpdateControlTowerModuleParams,
   UpdateControlTowerModuleResponse,
+  UpdateControlTowerSubmoduleBody,
+  UpdateControlTowerSubmoduleParams,
+  UpdateControlTowerSubmoduleResponse,
   UpdateControlTowerProductBody,
   UpdateControlTowerProductParams,
   UpdateControlTowerProductResponse,
@@ -134,6 +142,49 @@ async function dependenciesAreValid(
     return false;
   };
   return ![...graph.keys()].some(hasCycle);
+}
+
+async function submoduleDependenciesAreValid(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  moduleId: string,
+  submoduleKey: string,
+  dependencies: string[],
+): Promise<boolean> {
+  const rows = await tx
+    .select({
+      key: controlTowerSubmodules.key,
+      dependencies: controlTowerSubmodules.dependencies,
+    })
+    .from(controlTowerSubmodules)
+    .where(eq(controlTowerSubmodules.moduleId, moduleId));
+  const graph = new Map(rows.map((row) => [row.key, row.dependencies]));
+  graph.set(submoduleKey, dependencies);
+  if (dependencies.some((dependency) => !graph.has(dependency))) return false;
+
+  const visiting = new Set<string>();
+  const visited = new Set<string>();
+  const hasCycle = (key: string): boolean => {
+    if (visiting.has(key)) return true;
+    if (visited.has(key)) return false;
+    visiting.add(key);
+    for (const dependency of graph.get(key) ?? []) {
+      if (hasCycle(dependency)) return true;
+    }
+    visiting.delete(key);
+    visited.add(key);
+    return false;
+  };
+  return ![...graph.keys()].some(hasCycle);
+}
+
+function serializeSubmodule(
+  submodule: typeof controlTowerSubmodules.$inferSelect,
+) {
+  return {
+    ...submodule,
+    createdAt: submodule.createdAt.toISOString(),
+    updatedAt: submodule.updatedAt.toISOString(),
+  };
 }
 
 router.get(
@@ -456,6 +507,165 @@ router.patch(
         (error.message === "Invalid product association." ||
           error.message === "Module dependencies must exist and cannot form a cycle.")
       ) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+      throw error;
+    }
+  },
+);
+
+router.get(
+  "/control-tower/submodules",
+  requireControlTowerPermission("registry:read"),
+  async (req, res): Promise<void> => {
+    const parsed = ListControlTowerSubmodulesQueryParams.safeParse(req.query);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const query = db
+      .select()
+      .from(controlTowerSubmodules)
+      .orderBy(asc(controlTowerSubmodules.name));
+    const submodules = parsed.data.moduleId
+      ? await query.where(eq(controlTowerSubmodules.moduleId, parsed.data.moduleId))
+      : await query;
+    res.json(
+      ListControlTowerSubmodulesResponse.parse(
+        submodules.map(serializeSubmodule),
+      ),
+    );
+  },
+);
+
+router.post(
+  "/control-tower/submodules",
+  requireControlTowerPermission("registry:manage"),
+  async (req, res): Promise<void> => {
+    const parsed = CreateControlTowerSubmoduleBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const actor = controlTowerActorFromResponse(res);
+    try {
+      const submodule = await db.transaction(async (tx) => {
+        const [module] = await tx
+          .select({ id: controlTowerModules.id })
+          .from(controlTowerModules)
+          .where(eq(controlTowerModules.id, parsed.data.moduleId))
+          .limit(1);
+        if (!module) throw new Error("The selected module does not exist.");
+        if (
+          !(await submoduleDependenciesAreValid(
+            tx,
+            parsed.data.moduleId,
+            parsed.data.key,
+            parsed.data.dependencies,
+          ))
+        ) {
+          throw new Error("Submodule dependencies must exist and cannot form a cycle.");
+        }
+        const [created] = await tx
+          .insert(controlTowerSubmodules)
+          .values(parsed.data)
+          .returning();
+        await tx.insert(controlTowerAuditEvents).values(
+          createControlTowerAuditEvent(
+            actor,
+            "submodule.created",
+            "submodule",
+            created.id,
+            `Registered ${created.name}.`,
+          ),
+        );
+        return created;
+      });
+      res
+        .status(201)
+        .json(CreateControlTowerSubmoduleResponse.parse(serializeSubmodule(submodule)));
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "23505"
+      ) {
+        res.status(409).json({ error: "A submodule with this key already exists for the module." });
+        return;
+      }
+      if (
+        error instanceof Error &&
+        (error.message === "The selected module does not exist." ||
+          error.message === "Submodule dependencies must exist and cannot form a cycle.")
+      ) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
+      throw error;
+    }
+  },
+);
+
+router.patch(
+  "/control-tower/submodules/:id",
+  requireControlTowerPermission("registry:manage"),
+  async (req, res): Promise<void> => {
+    const params = UpdateControlTowerSubmoduleParams.safeParse(req.params);
+    const parsed = UpdateControlTowerSubmoduleBody.safeParse(req.body);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const actor = controlTowerActorFromResponse(res);
+    const [current] = await db
+      .select()
+      .from(controlTowerSubmodules)
+      .where(eq(controlTowerSubmodules.id, params.data.id))
+      .limit(1);
+    if (!current) {
+      res.status(404).json({ error: "Submodule not found." });
+      return;
+    }
+    try {
+      const submodule = await db.transaction(async (tx) => {
+        const dependencies = parsed.data.dependencies ?? current.dependencies;
+        if (
+          !(await submoduleDependenciesAreValid(
+            tx,
+            current.moduleId,
+            current.key,
+            dependencies,
+          ))
+        ) {
+          throw new Error("Submodule dependencies must exist and cannot form a cycle.");
+        }
+        const [updated] = await tx
+          .update(controlTowerSubmodules)
+          .set(parsed.data)
+          .where(eq(controlTowerSubmodules.id, current.id))
+          .returning();
+        await tx.insert(controlTowerAuditEvents).values(
+          createControlTowerAuditEvent(
+            actor,
+            "submodule.updated",
+            "submodule",
+            updated.id,
+            `Updated ${updated.name}.`,
+          ),
+        );
+        return updated;
+      });
+      res.json(
+        UpdateControlTowerSubmoduleResponse.parse(serializeSubmodule(submodule)),
+      );
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("Submodule dependencies")) {
         res.status(400).json({ error: error.message });
         return;
       }

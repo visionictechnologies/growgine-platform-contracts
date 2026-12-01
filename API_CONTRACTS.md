@@ -11,12 +11,25 @@ The shared Express service mounts under `/api`. The Control Tower contract inclu
 - Session/authorization status.
 - Dashboard overview and recent activity.
 - Product and module list/create/update.
+- Submodule list/create/update.
 - Partner and customer list/create/update.
+- Plan catalog create/list, immutable version creation/list, approval, and retirement.
+- Partner/customer entitlement grant, transition, history, and effective-access resolution.
 - Role list/create/update.
 - Member list/update.
 - Invitation list/create/revoke.
 
-Protected data routes require a verified signed-in identity and database-backed permission. Session status is used by the UI to distinguish an authenticated account from a Control Tower member.
+Protected data routes require a verified signed-in identity and database-backed permission. Session status is used by the UI to distinguish an authenticated account from a Control Tower member. New permissions are `plans:read`, `plans:manage`, `plans:approve`, `entitlements:read`, and `entitlements:manage`; no existing role receives these permissions automatically. Super Admin wildcard access follows the current role model.
+
+## Plan and entitlement rules
+
+- Plan approval only makes a specific immutable version eligible for grants. It does not publish, price, sell, invoice, or charge a product.
+- Grant creation validates registered catalog references, account status, plan approval, target eligibility, and date ordering. Trial and temporary grants require expiry.
+- Grant transitions use an expected version; stale writes conflict. Revocation is terminal and history is retained.
+- `GET /control-tower/entitlements/resolve` evaluates a Control Tower decision, but does not itself integrate with or enforce Growgine AI/BuildOS product API or AI tool access.
+- Partner-sourced customer grants fail closed until a verified partner identity and tenant-scoped authorization context are implemented.
+- Expiry is computed from the stored time window and immediately denies access at resolution time. Automated persistence of an expiry event is not implemented.
+- The new API/schema code is not usable against the current development database until the owner approves and applies the additive schema change described in [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 
 ## Integration boundary
 

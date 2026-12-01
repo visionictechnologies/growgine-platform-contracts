@@ -58,6 +58,29 @@ export const controlTowerModules = pgTable(
   (table) => [uniqueIndex("control_tower_modules_key_uq").on(table.key)],
 );
 
+export const controlTowerSubmodules = pgTable(
+  "control_tower_submodules",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    moduleId: uuid("module_id")
+      .notNull()
+      .references(() => controlTowerModules.id, { onDelete: "restrict" }),
+    key: text("key").notNull(),
+    name: text("name").notNull(),
+    description: text("description"),
+    status: text("status").notNull().default("draft"),
+    dependencies: jsonb("dependencies").$type<string[]>().notNull().default([]),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("control_tower_submodules_module_key_uq").on(
+      table.moduleId,
+      table.key,
+    ),
+    index("control_tower_submodules_module_idx").on(table.moduleId),
+  ],
+);
+
 export const controlTowerProductModules = pgTable(
   "control_tower_product_modules",
   {
@@ -87,6 +110,7 @@ export const controlTowerPartners = pgTable(
     name: text("name").notNull(),
     businessName: text("business_name"),
     contactEmail: text("contact_email"),
+    tier: text("tier").notNull().default("standard"),
     parentPartnerId: uuid("parent_partner_id").references(
       (): AnyPgColumn => controlTowerPartners.id,
       { onDelete: "set null" },
@@ -97,6 +121,7 @@ export const controlTowerPartners = pgTable(
   (table) => [
     index("control_tower_partners_parent_idx").on(table.parentPartnerId),
     index("control_tower_partners_status_idx").on(table.status),
+    index("control_tower_partners_tier_idx").on(table.tier),
   ],
 );
 
@@ -107,6 +132,7 @@ export const controlTowerCustomers = pgTable(
     organizationName: text("organization_name").notNull(),
     contactName: text("contact_name"),
     contactEmail: text("contact_email"),
+    customerType: text("customer_type").notNull().default("standard"),
     partnerId: uuid("partner_id").references(() => controlTowerPartners.id, {
       onDelete: "set null",
     }),
@@ -117,6 +143,7 @@ export const controlTowerCustomers = pgTable(
   (table) => [
     index("control_tower_customers_partner_idx").on(table.partnerId),
     index("control_tower_customers_status_idx").on(table.status),
+    index("control_tower_customers_type_idx").on(table.customerType),
   ],
 );
 
@@ -209,6 +236,9 @@ export const insertControlTowerProductSchema = createInsertSchema(
 export const insertControlTowerModuleSchema = createInsertSchema(
   controlTowerModules,
 ).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertControlTowerSubmoduleSchema = createInsertSchema(
+  controlTowerSubmodules,
+).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertControlTowerPartnerSchema = createInsertSchema(
   controlTowerPartners,
 ).omit({ id: true, createdAt: true, updatedAt: true });
@@ -230,6 +260,10 @@ export type InsertControlTowerModule = z.infer<
   typeof insertControlTowerModuleSchema
 >;
 export type ControlTowerModule = typeof controlTowerModules.$inferSelect;
+export type InsertControlTowerSubmodule = z.infer<
+  typeof insertControlTowerSubmoduleSchema
+>;
+export type ControlTowerSubmodule = typeof controlTowerSubmodules.$inferSelect;
 export type InsertControlTowerPartner = z.infer<
   typeof insertControlTowerPartnerSchema
 >;

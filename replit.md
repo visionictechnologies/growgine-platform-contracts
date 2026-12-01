@@ -38,18 +38,21 @@ The Growgine Control Tower is a central console for cataloguing ecosystem produc
 - `SMALL_CORE_TEAM_OPERATING_MODEL.md` — target team responsibilities, approvals, and automation goals
 - `MODULE_REGISTRY.md`, `SECURITY_ARCHITECTURE.md`, `DEPLOYMENT_ARCHITECTURE.md`, and `ADMIN_OPERATIONS.md` — product, security, release, and operations guidance
 - `API_CONTRACTS.md` and `DATABASE_DESIGN.md` — current API and control-plane schema boundaries
+- `PHASE_3_ENTITLEMENT_TEST_REPORT.md` — current Phase 3 test evidence and verification gates
 
 ## Architecture decisions
 
-- Product databases and identities stay separate; the Control Tower stores ecosystem registry and administration data only.
+- Product databases and identities stay separate; the Control Tower stores registry, administration, plan, and entitlement metadata only—not product business data, subscriptions, invoices, or payment records.
 - All registry operations require a verified Clerk session plus a database-backed role and permission check.
+- Plan and entitlement APIs use dedicated permissions; plan approval only makes immutable versions eligible for grants, and partner-issued grants fail closed until scoped partner identity exists.
+- The Control Tower resolver does not enforce access inside Growgine AI or Ashraya BuildOS. Product API/tool adapters require owner-approved contracts.
 - The first Super Admin is assigned once, only when the signed-in verified email exactly matches `CONTROL_TOWER_FIRST_ADMIN_EMAIL`; revoking that grant does not reopen bootstrap.
 - Role invitations are local access records. A recipient claims one after signing in with the matching verified email; the app does not send invitation email.
 - Audit records are append-only through the application API; the API exposes no audit update/delete operations.
 
 ## Product
 
-The first phase manages products, modules, partner/customer records, roles, member access, invitations, dashboard counts, and audit history. Growgine AI and Ashraya BuildOS are registered based on repository audits. Growdine is a planned product only: its application has not been built, and no modules or integrations are registered for it.
+The Phase 1 foundation manages products, modules, partner/customer records, roles, member access, invitations, dashboard counts, and audit history. Phase 3 plan/grant control-plane code is partially implemented; its additive schema awaits owner approval for the development database. Growgine AI and Ashraya BuildOS are registered based on prior repository audits. Growdine is a planned product only: its application has not been built, and no modules or integrations are registered for it.
 
 ## User preferences
 

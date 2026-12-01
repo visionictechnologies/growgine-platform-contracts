@@ -14,6 +14,12 @@ The Control Tower is a separate control-plane application. Growgine AI and Ashra
 - Request payloads are validated against generated Zod schemas.
 - Product/module and partner relationships are validated for referenced IDs and cycles.
 - Application writes record audit events transactionally; the API exposes audit data as read-only.
+- Plan and entitlement APIs use distinct read/manage/approve permissions; these are recognized by the server but are not added to other roles by default.
+- Grants are account-scoped, idempotent, versioned, and time-bounded. Creation and transitions record actor, reason, and before/after events in the same transaction.
+- Plan versions are immutable and grant records pin to a version. Approval only enables future grants, not billing or public sale; retirement does not modify already issued grants.
+- Stale entitlement transitions are rejected with optimistic version checks; revocation is terminal and no deletion route exists.
+- Partner customer-count limits are enforced when creating or reassigning customer records, under a transaction lock on the partner record.
+- Partner-issued grants are rejected until the API has a verified partner identity and tenant scope; UI visibility alone is not treated as authorization.
 - Access invitations are local records; recipients claim access through matching verified sign-in. No email is sent by the current application.
 - The initial admin email and Clerk values are managed through workspace configuration, never source files.
 
@@ -21,6 +27,10 @@ The Control Tower is a separate control-plane application. Growgine AI and Ashra
 
 - Authenticated dashboard, CRUD, invitation claim, and role-specific denial paths were not verified in a signed-in preview session.
 - Current partner/customer directory access is internal and permission-gated, but a complete partner/customer tenant hierarchy and row-level delegated isolation do not exist.
+- The resolver currently protects Control Tower decisions only; product APIs and AI tools do not call it, so it is not product-side enforcement.
+- Expiry dates deny access at resolution time, but a scheduled worker that records an explicit expiry event is not implemented.
+- Phase 3 tables/columns are defined in code but not applied to development; the authenticated database-backed routes must not be treated as verified until owner approval and migration.
+- Mutable account tier/type eligibility is checked at grant issuance and pinned; later label changes do not silently remove access.
 - Audit append-only behavior is an application API rule, not a claim that a database administrator cannot alter underlying storage.
 - Rate limiting, suspicious-login alerts, export/deletion workflows, retention controls, incident response, penetration tests, and independent privacy/legal review are not complete.
 - No production secrets, database, identity configuration, or deployment was inspected in this milestone.

@@ -5,7 +5,7 @@ import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import {
   Activity as ActivityIcon, ArrowRight, ArrowUpRight, Boxes, Building2,
-  Check, CircleHelp, FileClock, Fingerprint, Gauge, Layers3, LockKeyhole, LogOut, Menu, Package, Plus, Search, ShieldCheck,
+  BadgeCheck, Check, CircleHelp, FileClock, Fingerprint, Gauge, Layers3, LockKeyhole, LogOut, Menu, Package, Plus, Search, ShieldCheck,
   Sparkles, Users, X,
 } from 'lucide-react';
 import {
@@ -25,6 +25,9 @@ import {
   useUpdateControlTowerProduct, useUpdateControlTowerRole,
 } from '@workspace/api-client-react';
 import { Link, Redirect, Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
+import { EntitlementsPage } from './pages/entitlements-page';
+import { PlansPage } from './pages/plans-page';
+import { SubmodulesPage } from './pages/submodules-page';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -77,8 +80,11 @@ const navItems: NavItem[] = [
   { title: 'Overview', href: '/dashboard', icon: Gauge, group: 'Control', permission: 'registry:read' },
   { title: 'Products', href: '/products', icon: Package, group: 'Registry', permission: 'registry:read' },
   { title: 'Modules', href: '/modules', icon: Layers3, group: 'Registry', permission: 'registry:read' },
+  { title: 'Submodules', href: '/submodules', icon: Layers3, group: 'Registry', permission: 'registry:read' },
   { title: 'Partners', href: '/partners', icon: Building2, group: 'Ecosystem', permission: 'partners:manage' },
   { title: 'Customers', href: '/customers', icon: Users, group: 'Ecosystem', permission: 'customers:manage' },
+  { title: 'Plans', href: '/plans', icon: Boxes, group: 'Commercial', permission: 'plans:read' },
+  { title: 'Entitlements', href: '/entitlements', icon: BadgeCheck, group: 'Commercial', permission: 'entitlements:read' },
   { title: 'Access', href: '/access', icon: ShieldCheck, group: 'Governance', permission: 'access:manage' },
   { title: 'Activity', href: '/activity', icon: FileClock, group: 'Governance', permission: 'audit:read' },
 ];
@@ -88,7 +94,8 @@ const hasPermission = (permissions: string[] | undefined, required: string) =>
 const pageTitle: Record<string, string> = {
   '/dashboard': 'Overview', '/products': 'Product registry', '/modules': 'Module catalog',
   '/partners': 'Partner network', '/customers': 'Customer records', '/access': 'Access control',
-  '/activity': 'Audit activity',
+  '/activity': 'Audit activity', '/plans': 'Product plans', '/entitlements': 'Entitlements',
+  '/submodules': 'Submodule catalog',
 };
 
 function HomePage() {
@@ -211,8 +218,11 @@ function ClerkRoutes() {
         <Route path="/dashboard"><Guard><Workspace route="/dashboard" /></Guard></Route>
         <Route path="/products"><Guard><Workspace route="/products" /></Guard></Route>
         <Route path="/modules"><Guard><Workspace route="/modules" /></Guard></Route>
+        <Route path="/submodules"><Guard><Workspace route="/submodules" /></Guard></Route>
         <Route path="/partners"><Guard><Workspace route="/partners" /></Guard></Route>
         <Route path="/customers"><Guard><Workspace route="/customers" /></Guard></Route>
+        <Route path="/plans"><Guard><Workspace route="/plans" /></Guard></Route>
+        <Route path="/entitlements"><Guard><Workspace route="/entitlements" /></Guard></Route>
         <Route path="/access"><Guard><Workspace route="/access" /></Guard></Route>
         <Route path="/activity"><Guard><Workspace route="/activity" /></Guard></Route>
         <Route><NotFoundPage /></Route>
@@ -272,11 +282,13 @@ const fields: Record<ResourceKey, Field[]> = {
   partners: [
     { key: 'name', label: 'Partner name' }, { key: 'businessName', label: 'Business name' },
     { key: 'contactEmail', label: 'Contact email', type: 'email' }, { key: 'parentPartnerId', label: 'Parent partner ID' },
+    { key: 'tier', label: 'Partner tier' },
     { key: 'status', label: 'Status', options: ['active', 'suspended'] },
   ],
   customers: [
     { key: 'organizationName', label: 'Organization name' }, { key: 'contactName', label: 'Contact name' },
     { key: 'contactEmail', label: 'Contact email', type: 'email' }, { key: 'partnerId', label: 'Partner ID' },
+    { key: 'customerType', label: 'Customer type' },
     { key: 'notes', label: 'Notes', long: true }, { key: 'status', label: 'Status', options: ['active', 'suspended'] },
   ],
   roles: [
@@ -331,6 +343,9 @@ function Workspace({ route }: { route: string }) {
     fields[resource].forEach(({ key }) => {
       if (item && key === 'key') return;
       if (values[key] !== undefined) data[key] = values[key];
+    });
+    ['tier', 'customerType'].forEach((key) => {
+      if (data[key] === '') delete data[key];
     });
     ['dependencies', 'permissions', 'productIds'].forEach((key) => {
       if (typeof data[key] === 'string') data[key] = data[key].split(',').map((v: string) => v.trim()).filter(Boolean);
@@ -410,7 +425,7 @@ function Workspace({ route }: { route: string }) {
     <aside className={`fixed md:sticky z-40 top-0 left-0 h-[100dvh] w-[248px] shrink-0 bg-[#26313a] text-[#f7f5ee] flex flex-col transition-transform duration-200 ${mobileNav ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
       <div className="px-6 pt-6 pb-8"><Brand /><div className="mt-8 rounded-xl border border-[#49585d] bg-[#2d3a40] p-3 flex gap-3 items-center"><span className="w-2 h-2 rounded-full bg-[#8ab79c]" /><div><p className="text-[11px] font-semibold">Workspace online</p><p className="font-mono text-[9px] text-[#b9c0bd] mt-1">GROWGINE / ADMIN</p></div></div></div>
       <nav className="px-3 flex-1 overflow-y-auto">
-        {['Control', 'Registry', 'Ecosystem', 'Governance'].map((group) => <div key={group} className="mb-5">
+        {['Control', 'Registry', 'Ecosystem', 'Commercial', 'Governance'].map((group) => <div key={group} className="mb-5">
           <p className="px-3 mb-2 font-mono text-[9px] uppercase tracking-[.18em] text-[#93a09e]">{group}</p>
           {navItems.filter((n) => n.group === group && can(n.permission)).map(({ title: itemTitle, href, icon: Icon }) => <Link key={href} href={href} onClick={() => setMobileNav(false)} className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] transition-colors ${pathname === href ? 'bg-[#3b514c] text-[#f3d38b]' : 'text-[#d1d6d2] hover:bg-[#34444a] hover:text-white'}`} data-testid={`nav-${href.slice(1)}`}>
             <Icon size={16} strokeWidth={1.8} /><span className="flex-1">{itemTitle}</span>{pathname === href && <span className="w-1 h-1 bg-[#f3d38b] rounded-full" />}
@@ -432,7 +447,10 @@ function Workspace({ route }: { route: string }) {
         {notice && <div className="mb-5 px-4 py-3 rounded-xl bg-[#e7eee7] border border-[#c5d5c7] text-sm flex justify-between items-center rise" role="status" data-testid="status-notice">{notice}<button onClick={() => setNotice('')} aria-label="Dismiss notice"><X size={15} /></button></div>}
          {!routeAllowed ? <PermissionRequired /> : loading ? <WorkspaceSkeleton /> : error ? <ErrorPanel retry={retry} /> :
            isDashboard ? <Dashboard overview={overviewQ.data} activity={overviewQ.data?.recentActivity || []} products={productsQ.data || []} modules={modulesQ.data || []} partners={partnersQ.data || []} customers={customersQ.data || []} permissions={permissions} />
-            : route === '/activity' ? <ActivityPage events={activityQ.data || []} />
+             : route === '/activity' ? <ActivityPage events={activityQ.data || []} />
+             : route === '/plans' ? <PlansPage canManage={can('plans:manage')} canApprove={can('plans:approve')} />
+                 : route === '/entitlements' ? <EntitlementsPage canManage={can('entitlements:manage')} />
+                   : route === '/submodules' ? <SubmodulesPage canManage={can('registry:manage')} />
               : route === '/access' ? <AccessPage roles={rolesQ.data || []} invitations={invitesQ.data || []} members={membersQ.data || []} session={session.data} memberUpdating={updateMember.isPending} onMemberUpdate={updateMemberRecord} onCreateRole={() => setModal({ resource: 'roles' })} onEditRole={(item: any) => setModal({ resource: 'roles', item })} onCreateInvitation={() => setModal({ resource: 'invitations' })} onRevoke={(item: any) => save('invitations', { status: 'revoked' }, item)} />
                 : <RegistryPage route={route} rows={filteredRows} search={search} setSearch={setSearch} onCreate={(resource) => setModal({ resource })} onEdit={(resource, item) => setModal({ resource, item })} products={productsQ.data || []} modules={modulesQ.data || []} />}
       </div>

@@ -12,8 +12,8 @@ This index preserves the source wording in those files and summarizes how it app
 
 ## Current product facts
 
-- **Growgine Control Tower:** Separate ecosystem control-plane application, currently at its Phase 1 foundation.
-- **Growgine AI:** Existing product with public source audited. Its product database, identity, and domain behavior remain independently owned. A source audit does not prove live service/API access.
+- **Growgine Control Tower:** Separate ecosystem control-plane application with its Phase 1 foundation and a partial Phase 3 entitlement control plane in code. New Phase 3 schema changes await development migration approval.
+- **Growgine AI:** Existing product. The user designated its current subscription system as source of truth until a reviewed and approved change. Prior Phase 0 repository findings remain historical; the source repository could not be accessed during this Phase 3 implementation. Its product database, identity, and subscription behavior remain independently owned.
 - **Ashraya BuildOS:** Existing construction product with public source audited. Its product database, identity, and domain behavior remain independently owned. A source audit does not prove live service/API access.
 - **Growdine:** The user confirmed that its private GitHub repository is empty and the application has not been created. Restaurant/Pooja domains in the original directive are future scope, not current code or integration data.
 - **Future operating systems:** GrowFinance, GrowHR, GrowStock, GrowEdu, GrowSpace, GrowRetail, and GrowJewel are future extensibility targets, not implemented products in this workspace.
@@ -39,6 +39,6 @@ The approved source roadmap remains Phase 0 audit; Phase 1 Control Tower; Phase 
 
 ## Current state and traceability
 
-Phase 0 source audit is complete. Phase 1 has a working development foundation but its signed-in acceptance flows remain unverified. No production release, live API adapter, cross-product identity federation, tenant provisioning, commercial automation, AI orchestration, or scale validation is claimed.
+Phase 0 source audit is documented. Phase 1 has a working development foundation but its signed-in acceptance flows remain unverified. Phase 3 has versioned plan/grant schemas, APIs, resolver, admin screens, and unit tests in code, but no schema migration or authenticated database end-to-end verification has occurred. No production release, live product API adapter/enforcement, cross-product identity federation, tenant provisioning, billing/commercial automation, AI orchestration, or scale validation is claimed.
 
 Every extension section is tracked with phase mapping, status, test evidence, dependencies, and next action in [IMPLEMENTATION_TRACEABILITY.md](IMPLEMENTATION_TRACEABILITY.md).

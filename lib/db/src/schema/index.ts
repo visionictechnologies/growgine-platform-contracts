@@ -18,3 +18,4 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./control-tower";
+export * from "./control-tower-entitlements";
