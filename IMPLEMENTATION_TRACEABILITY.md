@@ -8,8 +8,8 @@ This matrix maps every section of the small-core-team extension to the original 
 - Thirty-one pure resolver, partner-scope, onboarding, lifecycle, and customer-capacity tests passed.
 - `/api/healthz` returned HTTP 200.
 - Unauthenticated requests to Control Tower overview, partners, and customers returned HTTP 401.
-- Public landing and sign-in/sign-up pages rendered in preview. The preview browser had no signed-in session, so authenticated partner and Super Admin UI behavior was **not** verified end to end.
-- The Phase 2 development schema was applied after explicit approval. Post-push inspection confirmed all eight tables and partner-scope columns; membership and invitation tables had zero rows. No production migration or product database change was performed.
+- Public landing and sign-in/sign-up pages rendered in preview. The user subsequently confirmed signing in and navigating all menus; the development bootstrap claim and active Super Admin membership are confirmed. This is an access/navigation smoke test, not verification of partner onboarding or role-isolation workflows.
+- The Phase 2 development schema was applied after explicit approval. Post-push inspection confirmed all eight tables and partner-scope columns; memberships and invitations had zero rows at that check. No production migration or product database change was performed.
 - No live product API, production database, email delivery, payment provider, backup restoration, load test, or production deployment was verified.
 
 ## Extension sections
