@@ -1,6 +1,6 @@
 # Growgine Ecosystem — Phase 0 Audit and Proposed Plan
 
-**Status:** Phase 0 repository and workspace audit  
+**Status:** Phase 0 audit complete; Phase 1 Control Tower implementation underway  
 **Scope:** Files and Replit project information available in this workspace on December 1, 2026  
 **Decision gate:** No product implementation or production changes are included in this report.
 
@@ -50,9 +50,9 @@ The Control Tower should store product and module definitions as registry record
 | Product | Initial domain boundary | Starting status |
 | --- | --- | --- |
 | Growgine Ecosystem / Control Tower | Product and module catalogue, partner/customer administration, configuration, access, and ecosystem oversight | New control plane |
-| Growgine AI | CRM, lead generation and management, sales pipeline, campaigns, communications, booking, automation, analytics, and AI agents | Existing product claimed by directive; source not available |
-| Growdine | Restaurant operations and a separately selectable Pooja/temple services product area | Existing product claimed by directive; source not available |
-| Ashraya BuildOS | Construction projects, estimation/BOQ, procurement/materials, sites, labour/contractors, billing, progress, and reporting | Existing product claimed by directive; source not available |
+| Growgine AI | CRM, lead generation and management, sales pipeline, campaigns, communications, booking, automation, analytics, and AI agents | Existing product; public source audited |
+| Growdine | Restaurant operations and a separately selectable Pooja/temple services product area | Planned product; user confirmed its application has not been created |
+| Ashraya BuildOS | Construction projects, estimation/BOQ, procurement/materials, sites, labour/contractors, billing, progress, and reporting | Existing product; public source audited |
 | GrowFinance | Finance and accounting | Future product |
 | GrowHR | Human resources and workforce | Future product |
 | GrowStock | Inventory and procurement | Future product |
@@ -313,7 +313,7 @@ The directive’s 15 critical scenarios should be tested progressively as their 
 
 ## Recommended next step
 
-Complete the Growdine repository audit using authorized GitHub access, then confirm the authentication and development-database owners. The two available repository audits and current architecture recommendation are recorded in the addendum below; the final cross-product architecture remains pending Growdine findings.
+Phase 1 has started: a standalone Control Tower artifact, managed sign-in foundation, development database schema, and generated registry API contract are in place. Complete the server-backed registry and access workflows, then verify them in the running preview. Growdine remains planned and is not an integration blocker.
 
 ---
 
@@ -326,10 +326,10 @@ This addendum updates the initial workspace-only findings above. It is based on 
 | Product | Repository | Access result | Audit status |
 | --- | --- | --- | --- |
 | Growgine AI | [Growgine-AI-Powered-Business-OS](https://github.com/visionictechnologies/Growgine-AI-Powered-Business-OS) | Public Git source was readable on `main`. | Source audit completed; live deployment, database, and configured integrations not verified. |
-| Growdine | [growdine](https://github.com/visionictechnologies/growdine) | Unauthenticated GitHub access returned no refs and repository metadata returned `404`. This can mean private, empty, renamed, or unavailable; it does not establish that the product or repository does not exist. | Blocked pending authorized access or a corrected URL. |
+| Growdine | [growdine](https://github.com/visionictechnologies/growdine) | The user confirmed this private repository is empty and the Growdine application has not been created yet. | No implementation exists to audit; treat Growdine as a planned future product, not an integration blocker. |
 | Ashraya BuildOS | [Ashraya-Construction-Operating-System](https://github.com/visionictechnologies/Ashraya-Construction-Operating-System) | Public Git source was readable on `main`. | Source audit completed; live deployment, database, and configured integrations not verified. |
 
-The GitHub integration itself still does not report a callable `ready` state. Public repository reads were possible without it; private Growdine access was not. No credential values were read, copied, or committed. Only environment-variable names referenced in source/configuration were inspected. No product test suite was run as part of this architecture-only audit.
+The GitHub integration itself still does not report a callable `ready` state. Public repository reads were possible without it; the user confirmed the private Growdine repository is empty and its application is not yet built. No credential values were read, copied, or committed. Only environment-variable names referenced in source/configuration were inspected. No product test suite was run as part of this architecture-only audit.
 
 ### 15. Existing application architecture comparison
 
@@ -355,7 +355,7 @@ The following names are referenced by application/configuration code. Their pres
 | --- | --- |
 | Growgine AI | Core: `DATABASE_URL`, `SESSION_SECRET`, `PORT`, `NODE_ENV`. Provider/integration examples: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `META_APP_ID`, `META_APP_SECRET`, `META_TOKEN_ENCRYPTION_KEY`, `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `WHATSAPP_META_APP_ID`, `WHATSAPP_META_APP_SECRET`, `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET`. Storage and feature controls include `PRIVATE_OBJECT_DIR`, `PUBLIC_OBJECT_SEARCH_PATHS`, provider enablement flags, and outbound-safety flags. |
 | Ashraya BuildOS | Core: `DATABASE_URL`, `PORT`, `NODE_ENV`, `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_PROXY_URL`. App/storage references include `ACOS_PUBLIC_URL`, `ACOS_FIRST_ADMIN_EMAIL`, `PRIVATE_OBJECT_DIR`, and `ACOS_BACKUP_R2_*` configuration names. |
-| Growdine | Not inspected; environment requirements remain unknown pending repository access. |
+| Growdine | No application exists yet; environment requirements will be defined with its future implementation. |
 
 Treat all integration variables as secrets or sensitive configuration when applicable. Provision them only through Replit Secrets or the relevant managed integration; never place values in source, reports, or GitHub. BuildOS’s R2-prefixed backup settings need an owner decision about whether that backup path is optional and compatible with the Replit-native infrastructure requirement.
 
@@ -365,14 +365,14 @@ Treat all integration variables as secrets or sensitive configuration when appli
 | --- | --- | --- | --- | --- |
 | Growgine CRM, leads, campaigns, marketing, social publishing, WhatsApp, Genie, and company automation | Yes; this is Growgine’s operating-system domain | Stable API patterns, audit/approval conventions, provider-adapter patterns may inform shared contracts | Expose only approved, versioned business APIs/events; do not move Growgine data into Control Tower | Keep Growgine’s provider manager and tool policy as the first adapter target; do not replace its provider configuration |
 | BuildOS projects, estimation/BOQ, procurement, materials, site operations, workforce/payroll, vendor/client workflows, and construction reporting | Yes; these are construction vertical workflows | Potentially approvals, notifications, audit-event conventions, secure document-storage interfaces, and role-policy concepts after semantic review | Expose construction operations through its existing API; retain organization/project ownership | No AI provider implementation found; add narrowly scoped tools only after owner approval and permission tests |
-| Growdine restaurant operations and Pooja/temple services | Pending source audit; keep its distinct restaurant and devotional workflows independent unless evidence shows a reusable capability | Pending | Pending | Pending |
+| Growdine restaurant operations and Pooja/temple services | Planned future product; no application source or implementation exists yet | Define only after product scope and requirements are supplied | None until an API exists | Future adapter/tool registration after implementation and authorization |
 | Identity and membership | Keep existing identity and membership stores in their products for now | A shared external identity/account-mapping contract may be designed; do not extract a common user database in Phase 1 | Signed identity assertions or scoped API mappings only, after auth design approval | AI must consume the product’s resolved actor and grants; never infer access from email alone |
 | CRM/customer/contact records | Keep distinct domain records and source-of-truth ownership | Common contact exchange schema may be appropriate for selected fields | Explicit field mapping, consent rules, and source IDs via APIs/events | Tools query the owning product and enforce its company/org/project permissions |
 | Audit, approval, notifications, and workflows | Keep product event stores and product-specific state transitions | Common event envelope, correlation IDs, actor/scope metadata, and notification delivery contract | Versioned events; retain local audit evidence and product-specific retention | AI writes remain confirmation-gated and produce auditable product events |
 | Subscriptions and entitlements | Preserve Growgine’s current company subscription and plan-entitlement authority | Control Tower can maintain cross-product commercial catalogue and partner grants; effective access needs a product adapter per OS | Control Tower asks each product’s authoritative entitlement service; reconciliation is explicit and observable | AI checks effective product/module entitlement before discovering or executing a tool |
 | Storage and documents | Keep private files owned by the product that created them | A storage-provider interface and access metadata conventions may be reusable | Short-lived, authorized API access; never share raw storage credentials or public object paths | AI receives only authorized document references or extracted content, not unrestricted storage access |
 
-Potential overlaps—company/org membership, contacts/CRM, approvals, audit, notifications, analytics, and document handling—are not automatically duplicate implementations. Their meaning and ownership differ. Extract a shared module only after the Growdine comparison, stable contracts, and a product-owner-approved data/permission boundary.
+Potential overlaps—company/org membership, contacts/CRM, approvals, audit, notifications, analytics, and document handling—are not automatically duplicate implementations. Their meaning and ownership differ. Extract a shared module only after stable contracts and a product-owner-approved data/permission boundary. Growdine adds no current implementation to compare.
 
 ### 17. Product integration strategy
 
@@ -382,36 +382,40 @@ Potential overlaps—company/org membership, contacts/CRM, approvals, audit, not
 4. Use authenticated APIs for reads/actions and versioned events for lifecycle changes. Define idempotency, retries, reconciliation, correlation IDs, and schema versioning before automated provisioning.
 5. Resolve identity as an explicit cross-product mapping. Growgine’s PostgreSQL-backed session/permission model and BuildOS’s Clerk identity plus ACOS permissions are not interchangeable. Keep existing logins working until a reviewed federation plan and migration test exist.
 6. Integrate AI through Growgine’s current provider manager and registered tools first. Do not add direct database access for the model or silently give an account access to a product it has not enabled.
-7. Defer all Growdine connector design until its repository and owner-approved contracts are available.
+7. Record Growdine as planned and unimplemented. Defer its modules, database, APIs, integrations, and adapter until its application requirements are defined.
 
 ### 18. Database migration and module extraction strategy
 
 **Database migration:** No consolidation or production migration is recommended. Each product remains the source of truth for its current domain data. Phase 1 should create only a new Control Tower development schema for registry and platform administration, after its database is provisioned and verified. Later cross-product onboarding should add stable external IDs and adapter/outbox records; use additive, reviewed, reversible steps, dry-run mappings, idempotent synchronization, row-count/reconciliation checks, and rollback plans. Never use a control-plane migration to alter the product-owned Growgine or BuildOS databases. No live database was inspected during this audit.
 
-**Module extraction:** Do not copy existing CRM, identity, subscriptions, AI provider logic, construction workflows, or storage records into a shared library now. First define ownership and API/event contracts. A horizontal capability is eligible for extraction only if at least two products share the same business semantics and lifecycle—not just similar table names. Keep ACOS construction flows vertical. Keep Growgine sales/marketing/Genie flows in Growgine. The Growdine classification remains unknown. Start with adapters and shared contract types; extract implementation only after parity tests and product-owner approval.
+**Module extraction:** Do not copy existing CRM, identity, subscriptions, AI provider logic, construction workflows, or storage records into a shared library now. First define ownership and API/event contracts. A horizontal capability is eligible for extraction only if at least two products share the same business semantics and lifecycle—not just similar table names. Keep ACOS construction flows vertical. Keep Growgine sales/marketing/Genie flows in Growgine. Define Growdine modules only after its product scope is supplied. Start with adapters and shared contract types; extract implementation only after parity tests and product-owner approval.
 
 ### 19. Super Admin, hierarchy, subscriptions, and AI target
 
 - **Super Admin:** a separate control-plane app/API with its own privileged identity, product/module registry, partner/customer records, global configuration, and append-only audit history. It communicates with products through adapters and has no direct credentials for product databases.
 - **Partner and white-label:** a new Control Tower-owned parent-child hierarchy with explicit delegated catalogue, pricing, branding, domain, and support-access grants. Existing company/org scopes remain the child products’ isolation boundary. Neither audited repository supplied a verified reseller or white-label engine.
 - **Subscriptions and entitlements:** preserve Growgine’s existing internal subscription authority. The Control Tower may define cross-product offerings and partner eligibility, but each product must confirm effective access through its own adapter until an approved migration transfers authority. BuildOS project/client billing remains a separate business function. Payment gateways remain undecided.
-- **AI orchestration:** route through a provider-neutral facade that calls Growgine’s current provider manager for supported models. Normalize tool definitions and usage/audit reporting at the facade, but preserve provider keys and existing model settings in Growgine. Enforce user, company/organization, branch/project, module, and tool policies at the source API for every operation. BuildOS has no AI provider implementation identified; Growdine remains unaudited.
+- **AI orchestration:** route through a provider-neutral facade that calls Growgine’s current provider manager for supported models. Normalize tool definitions and usage/audit reporting at the facade, but preserve provider keys and existing model settings in Growgine. Enforce user, company/organization, branch/project, module, and tool policies at the source API for every operation. BuildOS has no AI provider implementation identified; Growdine has no application implementation yet.
 - **GitHub and Claude Code:** keep the product repositories independently versioned. Create a separate repository for the Control Tower only when approved. Use branch/PR-based work in each repository and versioned API/event specifications as the integration contract; do not merge product source trees simply to share a workspace.
 - **Replit-native infrastructure:** the audited projects use Replit workspaces, PostgreSQL/Drizzle, and Replit deployment metadata. BuildOS also contains an S3-compatible backup dependency/configuration reference; determine whether it is optional offsite backup and obtain explicit approval or replace it with a Replit-native approach before treating the ecosystem infrastructure requirement as satisfied.
 
-### 20. Draft Phase 1 implementation plan — pending complete audit and approval
+### 20. Phase 1 implementation plan — approved in principle
 
-This draft is based only on Growgine AI and Ashraya BuildOS. It is not final while Growdine is inaccessible.
+Growdine's empty repository is not an audit blocker. The plan uses the two existing products as its integration context and registers Growdine as a planned product only.
 
-1. Confirm Control Tower identity provider, privileged role bootstrap, and development PostgreSQL ownership.
+1. Use a separate Control Tower identity and privileged role bootstrap; use the workspace's Replit-managed development PostgreSQL database.
 2. Create a standalone Control Tower app/API and a separate platform database; do not alter the three product repositories or databases.
 3. Implement the initial registry for product/module metadata, versions, dependencies, and lifecycle status, with generated API contracts.
 4. Add Super Admin roles, server-side authorization, tenant-aware platform records, and append-only audit events before management writes are exposed.
-5. Seed only owner-approved product metadata; flag Growdine module scope as pending and avoid invented modules.
+5. Seed verified Growgine AI and Ashraya BuildOS metadata; register Growdine as planned with no invented modules or integrations.
 6. Add read-only adapter health/contract surfaces for the audited products where an owner-approved API exists. No automated provisioning or entitlement writes until contracts and access are approved.
 7. Validate registry CRUD, dependency rules, admin authorization, audit completeness, tenant-isolation denial, API contract generation, migration safety, and desktop/mobile UI behavior in development.
 8. Do not publish, migrate production, change product deployments, or perform live external provider actions under this Phase 1 draft.
 
-### Blocker before final architecture
+### Remaining product implementation boundary
 
-The user-provided Growdine repository could not be read anonymously. Please authorize the GitHub integration for the account/repository or provide a corrected public URL. Do not paste a token or password. Until Growdine is inspected, its frontend/backend, database, identity, modules, integrations, subscriptions, reuse candidates, and deployment posture remain **unknown**; the architecture and Phase 1 plan above remain draft.
+Growdine is not part of the current repository audit or Phase 1 integration work because its app has not been created. Its frontend/backend, database, identity, modules, integrations, and subscription behavior are future requirements, not unknown existing functionality. Add those details only when its product scope is defined.
+
+### Phase 1 implementation status — December 1, 2026
+
+The Control Tower artifact and admin interface, Clerk setup, development schema, initial role/product/module registry seed path, and generated API contracts have been created. Server-backed CRUD, verified-email Super Admin bootstrap, role/member access controls, audit events, and preview verification are being completed. No product repositories or production databases have been changed.

@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: control-tower
+    description: Growgine Control Tower administration
 paths:
   /healthz:
     get:
@@ -24,6 +26,443 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /control-tower/session:
+    get:
+      operationId: getControlTowerSession
+      tags: [control-tower]
+      summary: Get the current Control Tower access profile
+      responses:
+        "200":
+          description: Current authenticated profile and permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerSession"
+        "401":
+          description: Sign-in required
+  /control-tower/overview:
+    get:
+      operationId: getControlTowerOverview
+      tags: [control-tower]
+      summary: Get registry totals and recent activity
+      responses:
+        "200":
+          description: Overview summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerOverview"
+  /control-tower/activity:
+    get:
+      operationId: listControlTowerActivity
+      tags: [control-tower]
+      summary: List recent audit events
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 30
+      responses:
+        "200":
+          description: Audit events in reverse chronological order
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ControlTowerActivity"
+  /control-tower/products:
+    get:
+      operationId: listControlTowerProducts
+      tags: [control-tower]
+      summary: List registered and planned products
+      responses:
+        "200":
+          description: Product registry
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ControlTowerProduct"
+    post:
+      operationId: createControlTowerProduct
+      tags: [control-tower]
+      summary: Register a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerProductInput"
+      responses:
+        "201":
+          description: Product registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerProduct"
+  /control-tower/products/{id}:
+    patch:
+      operationId: updateControlTowerProduct
+      tags: [control-tower]
+      summary: Update product metadata or lifecycle status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerProduct"
+        "404":
+          description: Product not found
+  /control-tower/modules:
+    get:
+      operationId: listControlTowerModules
+      tags: [control-tower]
+      summary: List shared and product-specific modules
+      responses:
+        "200":
+          description: Module registry
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ControlTowerModule"
+    post:
+      operationId: createControlTowerModule
+      tags: [control-tower]
+      summary: Register a module and associate products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerModuleInput"
+      responses:
+        "201":
+          description: Module registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerModule"
+  /control-tower/modules/{id}:
+    patch:
+      operationId: updateControlTowerModule
+      tags: [control-tower]
+      summary: Update module metadata, lifecycle, or associations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerModuleUpdate"
+      responses:
+        "200":
+          description: Updated module
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerModule"
+        "404":
+          description: Module not found
+  /control-tower/partners:
+    get:
+      operationId: listControlTowerPartners
+      tags: [control-tower]
+      summary: List partner organizations
+      responses:
+        "200":
+          description: Partner organizations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ControlTowerPartner"
+    post:
+      operationId: createControlTowerPartner
+      tags: [control-tower]
+      summary: Create a partner organization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerPartnerInput"
+      responses:
+        "201":
+          description: Partner created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerPartner"
+  /control-tower/partners/{id}:
+    patch:
+      operationId: updateControlTowerPartner
+      tags: [control-tower]
+      summary: Update partner details or status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerPartnerUpdate"
+      responses:
+        "200":
+          description: Updated partner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerPartner"
+        "404":
+          description: Partner not found
+  /control-tower/customers:
+    get:
+      operationId: listControlTowerCustomers
+      tags: [control-tower]
+      summary: List customer organizations
+      responses:
+        "200":
+          description: Customer organizations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ControlTowerCustomer"
+    post:
+      operationId: createControlTowerCustomer
+      tags: [control-tower]
+      summary: Create a customer organization record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerCustomerInput"
+      responses:
+        "201":
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerCustomer"
+  /control-tower/customers/{id}:
+    patch:
+      operationId: updateControlTowerCustomer
+      tags: [control-tower]
+      summary: Update customer details or status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerCustomerUpdate"
+      responses:
+        "200":
+          description: Updated customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerCustomer"
+        "404":
+          description: Customer not found
+  /control-tower/roles:
+    get:
+      operationId: listControlTowerRoles
+      tags: [control-tower]
+      summary: List roles and permissions
+      responses:
+        "200":
+          description: Roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ControlTowerRole"
+    post:
+      operationId: createControlTowerRole
+      tags: [control-tower]
+      summary: Create a role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerRoleInput"
+      responses:
+        "201":
+          description: Role created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerRole"
+  /control-tower/roles/{key}:
+    patch:
+      operationId: updateControlTowerRole
+      tags: [control-tower]
+      summary: Update role details and permissions
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerRoleUpdate"
+      responses:
+        "200":
+          description: Updated role
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerRole"
+        "404":
+          description: Role not found
+  /control-tower/members:
+    get:
+      operationId: listControlTowerMembers
+      tags: [control-tower]
+      summary: List Control Tower administrators and their access
+      responses:
+        "200":
+          description: Current members and assigned roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ControlTowerMember"
+  /control-tower/members/{id}:
+    patch:
+      operationId: updateControlTowerMember
+      tags: [control-tower]
+      summary: Change a member role or suspend access
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerMemberUpdate"
+      responses:
+        "200":
+          description: Updated member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerMember"
+        "404":
+          description: Member not found
+  /control-tower/invitations:
+    get:
+      operationId: listControlTowerInvitations
+      tags: [control-tower]
+      summary: List pending and completed invitations
+      responses:
+        "200":
+          description: Access invitations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ControlTowerInvitation"
+    post:
+      operationId: createControlTowerInvitation
+      tags: [control-tower]
+      summary: Invite a verified email to a role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerInvitationInput"
+      responses:
+        "201":
+          description: Invitation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerInvitation"
+  /control-tower/invitations/{id}:
+    patch:
+      operationId: updateControlTowerInvitation
+      tags: [control-tower]
+      summary: Revoke or update an invitation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ControlTowerInvitationUpdate"
+      responses:
+        "200":
+          description: Updated invitation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ControlTowerInvitation"
+        "404":
+          description: Invitation not found
 components:
   schemas:
     HealthStatus:
@@ -33,4 +472,281 @@ components:
           type: string
       required:
         - status
+    ControlTowerSession:
+      type: object
+      properties:
+        userId: { type: string }
+        email: { type: string, format: email }
+        displayName: { type: ["string", "null"] }
+        authorized: { type: boolean }
+        roleKey: { type: ["string", "null"] }
+        roleName: { type: ["string", "null"] }
+        permissions:
+          type: array
+          items: { type: string }
+      required: [userId, email, authorized, permissions]
+    ControlTowerActivity:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        actorEmail: { type: string, format: email }
+        action: { type: string }
+        entityType: { type: string }
+        entityId: { type: ["string", "null"] }
+        summary: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, actorEmail, action, entityType, summary, createdAt]
+    ControlTowerOverview:
+      type: object
+      properties:
+        productCount: { type: integer }
+        moduleCount: { type: integer }
+        partnerCount: { type: integer }
+        customerCount: { type: integer }
+        activeUserCount: { type: integer }
+        pendingInvitationCount: { type: integer }
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ControlTowerActivity"
+      required:
+        - productCount
+        - moduleCount
+        - partnerCount
+        - customerCount
+        - activeUserCount
+        - pendingInvitationCount
+        - recentActivity
+    ControlTowerProduct:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        key: { type: string }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        category: { type: ["string", "null"] }
+        industry: { type: ["string", "null"] }
+        domain: { type: ["string", "null"] }
+        version: { type: ["string", "null"] }
+        sourceUrl: { type: ["string", "null"] }
+        status: { type: string, enum: [draft, planned, registered, suspended, retired] }
+        moduleIds:
+          type: array
+          items: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, key, name, status, moduleIds, createdAt, updatedAt]
+    ControlTowerProductInput:
+      type: object
+      properties:
+        key: { type: string, minLength: 2, maxLength: 80, pattern: "^[a-z0-9-]+$" }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        description: { type: ["string", "null"], maxLength: 2000 }
+        category: { type: ["string", "null"], maxLength: 120 }
+        industry: { type: ["string", "null"], maxLength: 120 }
+        domain: { type: ["string", "null"], maxLength: 120 }
+        version: { type: ["string", "null"], maxLength: 40 }
+        sourceUrl: { type: ["string", "null"], format: uri }
+        status: { type: string, enum: [draft, planned, registered, suspended, retired] }
+      required: [key, name, status]
+    ControlTowerProductUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        description: { type: ["string", "null"], maxLength: 2000 }
+        category: { type: ["string", "null"], maxLength: 120 }
+        industry: { type: ["string", "null"], maxLength: 120 }
+        domain: { type: ["string", "null"], maxLength: 120 }
+        version: { type: ["string", "null"], maxLength: 40 }
+        sourceUrl: { type: ["string", "null"], format: uri }
+        status: { type: string, enum: [draft, planned, registered, suspended, retired] }
+    ControlTowerModule:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        key: { type: string }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        category: { type: ["string", "null"] }
+        version: { type: ["string", "null"] }
+        status: { type: string, enum: [draft, registered, suspended, retired] }
+        dependencies:
+          type: array
+          items: { type: string }
+        permissions:
+          type: array
+          items: { type: string }
+        productIds:
+          type: array
+          items: { type: string, format: uuid }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, key, name, status, dependencies, permissions, productIds, createdAt, updatedAt]
+    ControlTowerModuleInput:
+      type: object
+      properties:
+        key: { type: string, minLength: 2, maxLength: 80, pattern: "^[a-z0-9-]+$" }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        description: { type: ["string", "null"], maxLength: 2000 }
+        category: { type: ["string", "null"], maxLength: 120 }
+        version: { type: ["string", "null"], maxLength: 40 }
+        status: { type: string, enum: [draft, registered, suspended, retired] }
+        dependencies:
+          type: array
+          items: { type: string, maxLength: 80 }
+        permissions:
+          type: array
+          items: { type: string, maxLength: 100 }
+        productIds:
+          type: array
+          items: { type: string, format: uuid }
+      required: [key, name, status, dependencies, permissions, productIds]
+    ControlTowerModuleUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        description: { type: ["string", "null"], maxLength: 2000 }
+        category: { type: ["string", "null"], maxLength: 120 }
+        version: { type: ["string", "null"], maxLength: 40 }
+        status: { type: string, enum: [draft, registered, suspended, retired] }
+        dependencies:
+          type: array
+          items: { type: string, maxLength: 80 }
+        permissions:
+          type: array
+          items: { type: string, maxLength: 100 }
+        productIds:
+          type: array
+          items: { type: string, format: uuid }
+    ControlTowerPartner:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        businessName: { type: ["string", "null"] }
+        contactEmail: { type: ["string", "null"], format: email }
+        parentPartnerId: { type: ["string", "null"], format: uuid }
+        status: { type: string, enum: [active, suspended] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, name, status, createdAt, updatedAt]
+    ControlTowerPartnerInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 160 }
+        businessName: { type: ["string", "null"], maxLength: 160 }
+        contactEmail: { type: ["string", "null"], format: email }
+        parentPartnerId: { type: ["string", "null"], format: uuid }
+        status: { type: string, enum: [active, suspended] }
+      required: [name, status]
+    ControlTowerPartnerUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 160 }
+        businessName: { type: ["string", "null"], maxLength: 160 }
+        contactEmail: { type: ["string", "null"], format: email }
+        parentPartnerId: { type: ["string", "null"], format: uuid }
+        status: { type: string, enum: [active, suspended] }
+    ControlTowerCustomer:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        organizationName: { type: string }
+        contactName: { type: ["string", "null"] }
+        contactEmail: { type: ["string", "null"], format: email }
+        partnerId: { type: ["string", "null"], format: uuid }
+        notes: { type: ["string", "null"] }
+        status: { type: string, enum: [active, suspended] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, organizationName, status, createdAt, updatedAt]
+    ControlTowerCustomerInput:
+      type: object
+      properties:
+        organizationName: { type: string, minLength: 2, maxLength: 160 }
+        contactName: { type: ["string", "null"], maxLength: 160 }
+        contactEmail: { type: ["string", "null"], format: email }
+        partnerId: { type: ["string", "null"], format: uuid }
+        notes: { type: ["string", "null"], maxLength: 2000 }
+        status: { type: string, enum: [active, suspended] }
+      required: [organizationName, status]
+    ControlTowerCustomerUpdate:
+      type: object
+      properties:
+        organizationName: { type: string, minLength: 2, maxLength: 160 }
+        contactName: { type: ["string", "null"], maxLength: 160 }
+        contactEmail: { type: ["string", "null"], format: email }
+        partnerId: { type: ["string", "null"], format: uuid }
+        notes: { type: ["string", "null"], maxLength: 2000 }
+        status: { type: string, enum: [active, suspended] }
+    ControlTowerRole:
+      type: object
+      properties:
+        key: { type: string }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        permissions:
+          type: array
+          items: { type: string }
+        isSystem: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [key, name, permissions, isSystem, createdAt, updatedAt]
+    ControlTowerRoleInput:
+      type: object
+      properties:
+        key: { type: string, minLength: 2, maxLength: 80, pattern: "^[a-z0-9-]+$" }
+        name: { type: string, minLength: 2, maxLength: 120 }
+        description: { type: ["string", "null"], maxLength: 500 }
+        permissions:
+          type: array
+          items: { type: string, maxLength: 100 }
+      required: [key, name, permissions]
+    ControlTowerRoleUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        description: { type: ["string", "null"], maxLength: 500 }
+        permissions:
+          type: array
+          items: { type: string, maxLength: 100 }
+    ControlTowerMember:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string }
+        email: { type: string, format: email }
+        displayName: { type: ["string", "null"] }
+        roleKey: { type: string }
+        roleName: { type: string }
+        status: { type: string, enum: [active, suspended] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, userId, email, roleKey, roleName, status, createdAt, updatedAt]
+    ControlTowerMemberUpdate:
+      type: object
+      properties:
+        roleKey: { type: string, minLength: 2, maxLength: 80 }
+        status: { type: string, enum: [active, suspended] }
+    ControlTowerInvitation:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        roleKey: { type: string }
+        status: { type: string, enum: [pending, accepted, revoked, expired] }
+        invitedByEmail: { type: string, format: email }
+        createdAt: { type: string, format: date-time }
+        acceptedAt: { type: ["string", "null"], format: date-time }
+      required: [id, email, roleKey, status, invitedByEmail, createdAt]
+    ControlTowerInvitationInput:
+      type: object
+      properties:
+        email: { type: string, format: email }
+        roleKey: { type: string, minLength: 2, maxLength: 80 }
+      required: [email, roleKey]
+    ControlTowerInvitationUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [revoked] }
 
