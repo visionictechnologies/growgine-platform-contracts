@@ -44,7 +44,7 @@ Protected data routes require a verified signed-in identity and database-backed 
 - `GET /control-tower/entitlements/resolve` evaluates a Control Tower decision, but does not itself integrate with or enforce Growgine AI/BuildOS product API or AI tool access.
 - The partner portal does not issue entitlement grants. Grant APIs remain separately permissioned; selections stay pending until an authorized Super Admin verifies the appropriate grant and product integration.
 - Expiry is computed from the stored time window and denies access at resolution time. The first grant-list or access-resolution read after expiry persists an expiry event; there is no background expiry worker.
-- The prior additive Phase 3 schema is present in development. New Phase 2 partner-onboarding tables and nullable partner-scope columns are modeled in code but remain unpushed; review the exact schema diff and obtain explicit development-database approval before applying it, as described in [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
+- The additive Phase 2 partner-onboarding schema is present in development after explicit approval, alongside the prior Phase 3 schema. Authenticated API/database acceptance tests remain outstanding; no production or product database was changed.
 
 ## Integration boundary
 

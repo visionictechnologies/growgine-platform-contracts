@@ -49,11 +49,11 @@ The Control Tower records customer onboarding profiles, product/module selection
 - Audit events are append-only through the application API; direct database authority and retention controls have not been reviewed.
 - The versioned Phase 3 plan/grant/event schema is present in the development database following the prior user-approved additive push. A read-only inspection on December 1, 2026 found the versioned tables empty and the earlier draft tables `control_tower_plan_entitlements` and `control_tower_access_grants` absent. No production schema was inspected or changed.
 
-### Proposed development schema impact
+### Phase 2 development schema (applied December 1, 2026)
 
-The Phase 2 Milestone #5 schema changes below are represented in code but have **not** been pushed. Before applying them, show the exact Drizzle diff and obtain the user's explicit approval for the development database only.
+The Phase 2 Milestone #5 schema was applied to the development database after explicit user approval. A post-push read-only inspection confirmed all eight tables and the partner-scope columns. No production migration or product database change was performed.
 
-| Change | Additive development impact |
+| Change | Applied additive development impact |
 | --- | --- |
 | Partner access scope | Add nullable `partner_id` and an index to `control_tower_memberships` and `control_tower_invitations`; existing rows remain unassigned. |
 | Partner catalogue | Add `control_tower_partner_catalog_entries` for partner-level product/module/submodule eligibility. |
@@ -62,7 +62,7 @@ The Phase 2 Milestone #5 schema changes below are represented in code but have *
 | Onboarding and access state | Add `control_tower_customer_onboarding_tasks` and `control_tower_customer_access_controls`; suspension state and prior customer status are preserved. |
 | Recoverable provisioning | Add `control_tower_provisioning_operations` and append-only `control_tower_provisioning_events`, including partner-scoped idempotency and audit metadata. |
 
-The proposed change adds eight tables, two nullable foreign-key columns, and their indexes/constraints. It does not drop or rename existing tables or columns, or overwrite existing rows. No production migration is included.
+The applied change adds eight tables, two nullable foreign-key columns, and their indexes/constraints. It does not drop or rename existing tables or columns, or overwrite existing rows. The existing membership and invitation tables contained zero rows at verification. No production migration is included.
 
 ## Future tenant design constraints
 

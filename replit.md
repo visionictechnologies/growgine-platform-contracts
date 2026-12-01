@@ -52,7 +52,7 @@ The Growgine Control Tower is a central console for cataloguing ecosystem produc
 
 ## Product
 
-The Phase 1 foundation manages products, modules, partner/customer records, roles, member access, invitations, dashboard counts, and audit history. Phase 3 plan/grant control-plane code is partially implemented, and its additive schema is applied to the development database after approval; authenticated end-to-end checks remain pending. Phase 2 Milestone #5 adds partner-scoped onboarding and recoverable provisioning in code; its new additive schema has not been pushed and awaits explicit development-database approval. Growgine AI and Ashraya BuildOS are registered based on prior repository audits. Growdine is a planned product only: its application has not been built, and no modules or integrations are registered for it.
+The Phase 1 foundation manages products, modules, partner/customer records, roles, member access, invitations, dashboard counts, and audit history. Phase 3 plan/grant control-plane code is partially implemented, and its additive schema is applied to the development database after approval; authenticated end-to-end checks remain pending. Phase 2 Milestone #5 adds partner-scoped onboarding and recoverable provisioning; its additive schema was applied to the development database after explicit approval. Authenticated acceptance tests remain pending. Growgine AI and Ashraya BuildOS are registered based on prior repository audits. Growdine is a planned product only: its application has not been built, and no modules or integrations are registered for it.
 
 ## User preferences
 
