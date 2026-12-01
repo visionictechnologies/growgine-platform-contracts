@@ -32,6 +32,12 @@ The Growgine Control Tower is a central console for cataloguing ecosystem produc
 - `lib/api-client-react/` and `lib/api-zod/` — generated client hooks and server validation schemas
 - `lib/db/src/schema/control-tower.ts` — Control Tower database schema
 - `PHASE_0_AUDIT.md` — repository audit and phased architecture record
+- `MASTER_ARCHITECTURE.md` — canonical control-plane/business-plane architecture
+- `MASTER_REQUIREMENTS.md` — source prompt hierarchy and non-negotiable requirements
+- `IMPLEMENTATION_ROADMAP.md` and `IMPLEMENTATION_TRACEABILITY.md` — phase gates and evidence-backed requirement status
+- `SMALL_CORE_TEAM_OPERATING_MODEL.md` — target team responsibilities, approvals, and automation goals
+- `MODULE_REGISTRY.md`, `SECURITY_ARCHITECTURE.md`, `DEPLOYMENT_ARCHITECTURE.md`, and `ADMIN_OPERATIONS.md` — product, security, release, and operations guidance
+- `API_CONTRACTS.md` and `DATABASE_DESIGN.md` — current API and control-plane schema boundaries
 
 ## Architecture decisions
 
@@ -56,6 +62,8 @@ The first phase manages products, modules, partner/customer records, roles, memb
 - Clerk web requests use same-origin session cookies; do not add browser bearer-token handling.
 - New database schema changes are pushed to development with Drizzle. Replit Publish manages the production schema.
 - The public landing route must remain available while signed out; protected API routes enforce access server-side.
+- Treat phase goals and scale assumptions as unverified until the traceability matrix records passing evidence.
+- Preserve the original directive and its extension in `attached_assets/`; update canonical project docs rather than rewriting those source requirements.
 
 ## Pointers
 

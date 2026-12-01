@@ -1,7 +1,7 @@
 # Growgine Ecosystem — Phase 0 Audit and Proposed Plan
 
-**Status:** Phase 0 audit complete; Phase 1 Control Tower implementation underway  
-**Scope:** Files and Replit project information available in this workspace on December 1, 2026  
+**Status:** Phase 0 audit complete; Phase 1 Control Tower foundation implemented, acceptance verification pending
+**Scope:** Files and Replit project information available in this workspace on December 1, 2026
 **Decision gate:** No product implementation or production changes are included in this report.
 
 ## Executive summary
@@ -416,6 +416,24 @@ Growdine's empty repository is not an audit blocker. The plan uses the two exist
 
 Growdine is not part of the current repository audit or Phase 1 integration work because its app has not been created. Its frontend/backend, database, identity, modules, integrations, and subscription behavior are future requirements, not unknown existing functionality. Add those details only when its product scope is defined.
 
-### Phase 1 implementation status — December 1, 2026
+### Phase 1 implementation status — December 1, 2026 (reconciled)
 
-The Control Tower artifact and admin interface, Clerk setup, development schema, initial role/product/module registry seed path, and generated API contracts have been created. Server-backed CRUD, verified-email Super Admin bootstrap, role/member access controls, audit events, and preview verification are being completed. No product repositories or production databases have been changed.
+The Control Tower web artifact, Clerk sign-in foundation, development schema, initial role/product/module registry seed path, generated API contracts, server-backed registry/access routes, verified-email Super Admin bootstrap, role/member controls, and audit-event writes are implemented in the development workspace.
+
+Workspace build and typechecks passed. The public sign-in/sign-up routes rendered; `/api/healthz` returned HTTP 200; unauthenticated Control Tower overview, partner, and customer requests returned HTTP 401. The preview browser was not signed in, so initial-admin claim, authenticated dashboard, CRUD, invitation-claim, role-specific UI/API behavior, and audit completeness have not been verified end to end.
+
+The approved Phase 1 plan also calls for read-only adapter health/contract surfaces where owners have approved APIs. No live product adapters are implemented or claimed. Their contract/access prerequisites remain outstanding. Growgine AI and Ashraya BuildOS remain independent products; their repository source audits do not establish live service, database, or production status. Growdine remains planned because the user confirmed that its private repository is empty and the application does not exist.
+
+No product repository, product database, production database, or production deployment was changed in this work.
+
+### Small-core-team operating model extension — December 1, 2026
+
+The new operating-model extension is retained as an additional requirements source; it does not replace the original directive or restart Phase 1. Canonical documentation and a section-by-section implementation/test/status matrix are linked from `README.md`. The original phase sequence remains in `IMPLEMENTATION_ROADMAP.md`, with the extension's five priorities mapped as an overlay.
+
+See:
+
+- `MASTER_ARCHITECTURE.md` for system and product boundaries.
+- `MASTER_REQUIREMENTS.md` for the original/extension source hierarchy and non-negotiable requirements.
+- `SMALL_CORE_TEAM_OPERATING_MODEL.md` for roles, approval rules, and automation goals.
+- `IMPLEMENTATION_TRACEABILITY.md` for evidence, blockers, and next actions for each extension section.
+- `IMPLEMENTATION_ROADMAP.md` for original phase gates and current status.
