@@ -61,6 +61,25 @@ test("an active explicit module grant allows access", () => {
   assert.equal(resolveEntitlement(baseInput()).allowed, true);
 });
 
+test("a full-product grant includes associated module access and dependencies", () => {
+  const core: EntitlementModuleSnapshot = {
+    id: "module-core",
+    key: "core",
+    status: "registered",
+    productIds: [product.id],
+    dependencies: [],
+  };
+  const dependent = { ...module, dependencies: ["core"] };
+  const productGrant = { ...activeGrant, moduleId: null };
+  const result = resolveEntitlement(
+    baseInput({
+      grants: [productGrant],
+      modules: [core, dependent],
+    }),
+  );
+  assert.equal(result.allowed, true);
+});
+
 test("unsubscribed modules are denied", () => {
   const result = resolveEntitlement(baseInput({ grants: [] }));
   assert.equal(result.allowed, false);

@@ -309,9 +309,10 @@ export function PlansPage({ canManage, canApprove }: { canManage: boolean; canAp
         <h2 className="font-display text-2xl mt-2">Product plans</h2>
         <p className="text-sm text-[#737b7e] leading-relaxed mt-2 max-w-3xl">
           Draft, versioned access bundles. Approval makes a version eligible for
-          entitlement grants only; this catalogue has no prices, checkout, or
-          payment collection. Growgine AI subscriptions remain authoritative in
-          their existing product system.
+          entitlement grants only. Growgine AI subscriptions remain authoritative
+          in their existing product system; no payment provider, pricing, tax
+          treatment, or billing authority has been selected, and payment
+          automation remains disabled.
         </p>
       </div>
 

@@ -1039,6 +1039,36 @@ export const ResolveControlTowerEntitlementsResponse = zod.object({
 
 
 /**
+ * @summary Resolve all effective product and module access for an account
+ */
+export const GetControlTowerAccountEntitlementsParams = zod.object({
+  "accountType": zod.enum(['partner', 'customer']),
+  "accountId": zod.uuid()
+})
+
+export const GetControlTowerAccountEntitlementsResponse = zod.object({
+  "accountType": zod.enum(['partner', 'customer']),
+  "accountId": zod.uuid(),
+  "accountStatus": zod.string(),
+  "evaluatedAt": zod.coerce.date(),
+  "products": zod.array(zod.object({
+  "productId": zod.uuid(),
+  "key": zod.string(),
+  "name": zod.string(),
+  "allowed": zod.boolean(),
+  "reason": zod.string(),
+  "modules": zod.array(zod.object({
+  "moduleId": zod.uuid(),
+  "key": zod.string(),
+  "name": zod.string(),
+  "allowed": zod.boolean(),
+  "reason": zod.string()
+}))
+}))
+})
+
+
+/**
  * @summary List partner organizations
  */
 export const ListControlTowerPartnersResponseItem = zod.object({

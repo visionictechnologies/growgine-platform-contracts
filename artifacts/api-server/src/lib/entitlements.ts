@@ -298,7 +298,11 @@ export function resolveEntitlement(
       return !!dependency && hasModule(dependency.id);
     });
     visiting.delete(requestedModuleId);
-    return dependenciesSatisfied && matching(requestedModuleId, null).length > 0;
+    return (
+      dependenciesSatisfied &&
+      (matching(requestedModuleId, null).length > 0 ||
+        matching(null, null).length > 0)
+    );
   };
 
   const hasSubmodule = (requestedSubmoduleId: string): boolean => {
@@ -323,7 +327,11 @@ export function resolveEntitlement(
     }
     const moduleGrant = matching(submodule.moduleId, null);
     const submoduleGrant = matching(submodule.moduleId, submodule.id);
-    if (moduleGrant.length === 0 && submoduleGrant.length === 0) return false;
+    if (
+      moduleGrant.length === 0 &&
+      submoduleGrant.length === 0 &&
+      matching(null, null).length === 0
+    ) return false;
     if (moduleGrant.length > 0) return true;
     visitingSubmodules.add(requestedSubmoduleId);
     const dependenciesSatisfied = submodule.dependencies.every((dependencyKey) => {
@@ -354,14 +362,22 @@ export function resolveEntitlement(
     }
     const moduleGrant = matching(moduleId, null);
     const submoduleGrant = matching(moduleId, submoduleId);
-    if (hasSubmodule(submoduleId)) matched = [...moduleGrant, ...submoduleGrant];
+    if (hasSubmodule(submoduleId)) {
+      matched = [
+        ...moduleGrant,
+        ...submoduleGrant,
+        ...matching(null, null),
+      ];
+    }
     else reason = "submodule_or_dependency_not_granted";
   } else if (moduleId) {
     const module = moduleById.get(moduleId);
     if (!module || module.status !== "registered") {
       return denied("unavailable", "module_not_available");
     }
-    if (hasModule(moduleId)) matched = matching(moduleId, null);
+    if (hasModule(moduleId)) {
+      matched = [...matching(moduleId, null), ...matching(null, null)];
+    }
     else reason = "module_or_dependency_not_granted";
   } else {
     matched = activeDirect.filter(

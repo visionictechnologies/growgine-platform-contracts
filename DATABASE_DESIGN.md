@@ -37,7 +37,7 @@ This schema still does **not** model provisioned customer tenants, branches, sub
 - Customer/partner target scope is exclusive. Deletion is not exposed. Grant lifecycle changes create append-only events and audit records.
 - Plan limits and named usage limits are returned by the resolver. The Control Tower enforces partner customer-count limits; user, branch, and product usage limits require product adapters before they can be enforced against product-owned data.
 - Tier/customer-type eligibility is checked when creating a grant. The resulting grant remains pinned if those mutable account attributes later change, avoiding silent access changes.
-- Expiry is enforced by the resolver from timestamps. A scheduled job that writes a separate expiry event is not implemented yet.
+- Expiry is enforced by the resolver from timestamps. The first grant-list or resolution read after the expiry boundary marks the grant expired and writes an append-only event/audit record; no background expiry worker is implemented.
 - Partner-issued customer grants fail closed: scoped partner identity and authorization are not implemented.
 - The resolver is only a Control Tower decision endpoint. Growgine AI and Ashraya BuildOS product APIs/tools do not yet call it.
 
@@ -47,11 +47,11 @@ This schema still does **not** model provisioned customer tenants, branches, sub
 - Application writes that need audit entries use database transactions.
 - Module and submodule dependency cycles, product references, and partner parent cycles are validated by application routes.
 - Audit events are append-only through the application API; direct database authority and retention controls have not been reviewed.
-- The Phase 3 schema definitions were pushed to the development database after owner approval. Table/column presence was verified through PostgreSQL metadata. No product data, customer data, or production schema was changed.
+- The versioned Phase 3 schema has not been reconciled with the current development schema. An earlier draft push created `control_tower_plans`, `control_tower_plan_entitlements`, and `control_tower_access_grants`; their row counts were zero when checked on December 1, 2026. The merged implementation uses the versioned plan/grant/event tables below. Review any table/column rename or removal before the next development push. No production schema was inspected or changed.
 
-### Applied development schema impact
+### Proposed development schema impact
 
-Six tables were created: `control_tower_submodules`, `control_tower_plans`, `control_tower_plan_versions`, `control_tower_plan_items`, `control_tower_entitlement_grants`, and `control_tower_entitlement_events`. `tier` was added to `control_tower_partners` and `customer_type` to `control_tower_customers`, plus indexes, foreign keys, uniqueness checks, and scope checks. The change was additive; it did not copy or modify existing subscription data. No production migration was performed.
+Use the existing versioned schema: `control_tower_submodules`, `control_tower_plans`, `control_tower_plan_versions`, `control_tower_plan_items`, `control_tower_entitlement_grants`, and `control_tower_entitlement_events`. Add or reconcile indexes, foreign keys, uniqueness checks, and scope checks as required. The draft tables currently in development were empty at last inspection; do not assume a rename/drop is safe without reviewing the schema diff. No production migration is included.
 
 ## Future tenant design constraints
 

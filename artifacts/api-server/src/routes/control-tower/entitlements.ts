@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, or } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, or, sql } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
   controlTowerCustomers,
@@ -17,6 +17,8 @@ import {
 import {
   CreateControlTowerEntitlementBody,
   CreateControlTowerEntitlementResponse,
+  GetControlTowerAccountEntitlementsParams,
+  GetControlTowerAccountEntitlementsResponse,
   ListControlTowerEntitlementHistoryParams,
   ListControlTowerEntitlementHistoryResponse,
   ListControlTowerEntitlementsQueryParams,
@@ -147,6 +149,81 @@ function eventState(
     expiresAt: grant.expiresAt?.toISOString() ?? null,
     version: grant.version,
   };
+}
+
+async function recordDueGrantExpirations(
+  scope: EntitlementScope,
+  actor: ReturnType<typeof controlTowerActorFromResponse>,
+) {
+  const now = new Date();
+  const accountScope =
+    scope.type === "partner"
+      ? eq(controlTowerEntitlementGrants.partnerId, scope.id)
+      : scope.partnerId
+        ? or(
+            eq(controlTowerEntitlementGrants.customerId, scope.id),
+            eq(controlTowerEntitlementGrants.partnerId, scope.partnerId),
+          )
+        : eq(controlTowerEntitlementGrants.customerId, scope.id);
+
+  await db.transaction(async (tx) => {
+    const dueGrants = await tx
+      .select()
+      .from(controlTowerEntitlementGrants)
+      .where(
+        and(
+          accountScope,
+          lte(controlTowerEntitlementGrants.expiresAt, now),
+          or(
+            eq(controlTowerEntitlementGrants.status, "active"),
+            eq(controlTowerEntitlementGrants.status, "scheduled"),
+          ),
+        ),
+      )
+      .for("update");
+
+    for (const current of dueGrants) {
+      const [expired] = await tx
+        .update(controlTowerEntitlementGrants)
+        .set({
+          status: "expired",
+          version: sql`${controlTowerEntitlementGrants.version} + 1`,
+        })
+        .where(
+          and(
+            eq(controlTowerEntitlementGrants.id, current.id),
+            eq(controlTowerEntitlementGrants.version, current.version),
+            or(
+              eq(controlTowerEntitlementGrants.status, "active"),
+              eq(controlTowerEntitlementGrants.status, "scheduled"),
+            ),
+          ),
+        )
+        .returning();
+      if (!expired) continue;
+
+      const reason = "Expiry recorded during entitlement evaluation.";
+      await tx.insert(controlTowerEntitlementEvents).values({
+        grantId: expired.id,
+        actorUserId: actor.userId,
+        actorEmail: actor.email,
+        action: "grant.expired",
+        reason,
+        beforeState: eventState(current),
+        afterState: eventState(expired),
+      });
+      await tx.insert(controlTowerAuditEvents).values(
+        createControlTowerAuditEvent(
+          actor,
+          "entitlement.expired",
+          "entitlement",
+          expired.id,
+          "Access grant expired at its configured time.",
+          { reason, version: expired.version },
+        ),
+      );
+    }
+  });
 }
 
 async function loadResolutionInputs(scope: EntitlementScope) {
@@ -289,6 +366,10 @@ router.get(
       res.status(404).json({ error: "Account not found." });
       return;
     }
+    await recordDueGrantExpirations(
+      scope,
+      controlTowerActorFromResponse(res),
+    );
     const grants =
       parsed.data.scopeType === "partner"
         ? await db
@@ -748,6 +829,89 @@ router.get(
 );
 
 router.get(
+  "/control-tower/accounts/:accountType/:accountId/entitlements",
+  requireControlTowerPermission("entitlements:read"),
+  async (req, res): Promise<void> => {
+    const parsed = GetControlTowerAccountEntitlementsParams.safeParse(req.params);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.message });
+      return;
+    }
+    const scope = await loadScope(parsed.data.accountType, parsed.data.accountId);
+    if (!scope) {
+      res.status(404).json({ error: "Account not found." });
+      return;
+    }
+    await recordDueGrantExpirations(scope, controlTowerActorFromResponse(res));
+    const inputs = await loadResolutionInputs(scope);
+    const productRows = await db
+      .select({
+        id: controlTowerProducts.id,
+        key: controlTowerProducts.key,
+        name: controlTowerProducts.name,
+      })
+      .from(controlTowerProducts)
+      .orderBy(asc(controlTowerProducts.name));
+    const moduleRows = await db
+      .select({
+        id: controlTowerModules.id,
+        key: controlTowerModules.key,
+        name: controlTowerModules.name,
+        productId: controlTowerProductModules.productId,
+      })
+      .from(controlTowerModules)
+      .innerJoin(
+        controlTowerProductModules,
+        eq(controlTowerProductModules.moduleId, controlTowerModules.id),
+      )
+      .orderBy(asc(controlTowerModules.name));
+
+    const products = productRows.map((product) => {
+      const productDecision = resolveEntitlement({
+        scope,
+        productId: product.id,
+        ...inputs,
+      });
+      const modules = moduleRows
+        .filter((module) => module.productId === product.id)
+        .map((module) => {
+          const decision = resolveEntitlement({
+            scope,
+            productId: product.id,
+            moduleId: module.id,
+            ...inputs,
+          });
+          return {
+            moduleId: module.id,
+            key: module.key,
+            name: module.name,
+            allowed: decision.allowed,
+            reason: decision.reason,
+          };
+        });
+      return {
+        productId: product.id,
+        key: product.key,
+        name: product.name,
+        allowed: productDecision.allowed,
+        reason: productDecision.reason,
+        modules,
+      };
+    });
+
+    res.json(
+      GetControlTowerAccountEntitlementsResponse.parse({
+        accountType: parsed.data.accountType,
+        accountId: scope.id,
+        accountStatus: scope.status,
+        evaluatedAt: new Date().toISOString(),
+        products,
+      }),
+    );
+  },
+);
+
+router.get(
   "/control-tower/entitlements/resolve",
   requireControlTowerPermission("entitlements:read"),
   async (req, res): Promise<void> => {
@@ -765,6 +929,10 @@ router.get(
       res.status(404).json({ error: "Account not found." });
       return;
     }
+    await recordDueGrantExpirations(
+      scope,
+      controlTowerActorFromResponse(res),
+    );
     const inputs = await loadResolutionInputs(scope);
     const decision = resolveEntitlement({
       scope,

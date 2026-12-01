@@ -18,6 +18,9 @@ The shared Express service mounts under `/api`. The Control Tower contract inclu
 - Role list/create/update.
 - Member list/update.
 - Invitation list/create/revoke.
+- Draft, versioned plan definitions with product/module/submodule items, limits, eligibility, approval, and retirement.
+- Partner/customer plan or direct product/module/submodule grants, including scheduled access, suspend/reactivate/revoke, immutable event history, and expiry recording during evaluation.
+- Account-wide effective product/module access plus per-capability entitlement resolution.
 
 Protected data routes require a verified signed-in identity and database-backed permission. Session status is used by the UI to distinguish an authenticated account from a Control Tower member. New permissions are `plans:read`, `plans:manage`, `plans:approve`, `entitlements:read`, and `entitlements:manage`; no existing role receives these permissions automatically. Super Admin wildcard access follows the current role model.
 
@@ -28,12 +31,12 @@ Protected data routes require a verified signed-in identity and database-backed 
 - Grant transitions use an expected version; stale writes conflict. Revocation is terminal and history is retained.
 - `GET /control-tower/entitlements/resolve` evaluates a Control Tower decision, but does not itself integrate with or enforce Growgine AI/BuildOS product API or AI tool access.
 - Partner-sourced customer grants fail closed until a verified partner identity and tenant-scoped authorization context are implemented.
-- Expiry is computed from the stored time window and immediately denies access at resolution time. Automated persistence of an expiry event is not implemented.
-- The additive schema described in [DATABASE_DESIGN.md](DATABASE_DESIGN.md) is applied to development after approval. Authenticated database-backed API behavior remains unverified.
+- Expiry is computed from the stored time window and denies access at resolution time. The first grant-list or access-resolution read after expiry persists an expiry event; there is no background expiry worker.
+- The versioned plan/grant schema must be reconciled with the earlier empty draft tables in development before schema push; inspect the diff and obtain approval before applying changes described in [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
 
 ## Integration boundary
 
-No Growgine AI or Ashraya BuildOS live adapter is implemented. Their public source and API patterns were audited; no live endpoint, credential, webhook, or deployment was verified. Growdine has no app/API. Do not create adapters until owners approve API contracts, authentication, scopes, and test environments.
+No Growgine AI or Ashraya BuildOS live adapter is implemented. Effective entitlement resolution is currently an administrative Control Tower view, not product-side authorization. Their public source and API patterns were audited; no live endpoint, credential, webhook, or deployment was verified. Growdine has no app/API. Do not create adapters until owners approve API contracts, authentication, scopes, and test environments.
 
 ## Contract quality gates
 

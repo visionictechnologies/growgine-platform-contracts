@@ -41,13 +41,13 @@ const knownPermissions = new Set([
   "registry:manage",
   "partners:manage",
   "customers:manage",
+  "entitlements:read",
+  "entitlements:manage",
   "access:manage",
   "audit:read",
   "plans:read",
   "plans:manage",
   "plans:approve",
-  "entitlements:read",
-  "entitlements:manage",
 ]);
 
 function isValidRolePermissions(permissions: string[]): boolean {

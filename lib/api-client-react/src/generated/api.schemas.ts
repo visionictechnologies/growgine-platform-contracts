@@ -694,6 +694,39 @@ export interface ControlTowerEntitlementDecision {
   limits: ControlTowerPlanLimits;
 }
 
+export type ControlTowerAccountEntitlementsAccountType = typeof ControlTowerAccountEntitlementsAccountType[keyof typeof ControlTowerAccountEntitlementsAccountType];
+
+
+export const ControlTowerAccountEntitlementsAccountType = {
+  partner: 'partner',
+  customer: 'customer',
+} as const;
+
+export interface ControlTowerAccountModuleAccess {
+  moduleId: string;
+  key: string;
+  name: string;
+  allowed: boolean;
+  reason: string;
+}
+
+export interface ControlTowerAccountProductAccess {
+  productId: string;
+  key: string;
+  name: string;
+  allowed: boolean;
+  reason: string;
+  modules: ControlTowerAccountModuleAccess[];
+}
+
+export interface ControlTowerAccountEntitlements {
+  accountType: ControlTowerAccountEntitlementsAccountType;
+  accountId: string;
+  accountStatus: string;
+  evaluatedAt: string;
+  products: ControlTowerAccountProductAccess[];
+}
+
 export type ControlTowerPartnerStatus = typeof ControlTowerPartnerStatus[keyof typeof ControlTowerPartnerStatus];
 
 

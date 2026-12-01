@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ControlTowerAccountEntitlements,
   ControlTowerActivity,
   ControlTowerCustomer,
   ControlTowerCustomerInput,
@@ -2476,6 +2477,115 @@ export function useResolveControlTowerEntitlements<TData = Awaited<ReturnType<ty
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getResolveControlTowerEntitlementsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetControlTowerAccountEntitlementsUrl = (accountType: 'partner' | 'customer',
+    accountId: string,) => {
+
+
+
+
+  return `/api/control-tower/accounts/${accountType}/${accountId}/entitlements`
+}
+
+/**
+ * @summary Resolve all effective product and module access for an account
+ */
+export const getControlTowerAccountEntitlements = async (accountType: 'partner' | 'customer',
+    accountId: string, options?: Parameters<typeof customFetch>[1]): Promise<ControlTowerAccountEntitlements> => {
+
+  return customFetch<ControlTowerAccountEntitlements>(getGetControlTowerAccountEntitlementsUrl(accountType,accountId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetControlTowerAccountEntitlementsQueryKey = (accountType: 'partner' | 'customer',
+    accountId: string,) => {
+    return [
+    `/api/control-tower/accounts/${accountType}/${accountId}/entitlements`
+    ] as const;
+    }
+
+
+export const getGetControlTowerAccountEntitlementsQueryOptions = <TData = Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError = ErrorType<void>>(accountType: 'partner' | 'customer',
+    accountId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetControlTowerAccountEntitlementsQueryKey(accountType,accountId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>> = ({ signal }) => getControlTowerAccountEntitlements(accountType,accountId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: accountType !== null && accountType !== undefined && accountId !== null && accountId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetControlTowerAccountEntitlementsQueryResult = NonNullable<Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>>
+export type GetControlTowerAccountEntitlementsQueryError = ErrorType<void>
+
+
+export function useGetControlTowerAccountEntitlements<TData = Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError = ErrorType<void>>(
+ accountType: 'partner' | 'customer',
+    accountId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerAccountEntitlements<TData = Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError = ErrorType<void>>(
+ accountType: 'partner' | 'customer',
+    accountId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>,
+          TError,
+          Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetControlTowerAccountEntitlements<TData = Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError = ErrorType<void>>(
+ accountType: 'partner' | 'customer',
+    accountId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Resolve all effective product and module access for an account
+ */
+
+export function useGetControlTowerAccountEntitlements<TData = Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError = ErrorType<void>>(
+ accountType: 'partner' | 'customer',
+    accountId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getControlTowerAccountEntitlements>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetControlTowerAccountEntitlementsQueryOptions(accountType,accountId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

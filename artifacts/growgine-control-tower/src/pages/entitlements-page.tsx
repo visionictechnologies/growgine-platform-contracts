@@ -4,6 +4,8 @@ import {
   getListControlTowerEntitlementsQueryKey,
   getListControlTowerPartnersQueryKey,
   useCreateControlTowerEntitlement,
+  getGetControlTowerAccountEntitlementsQueryKey,
+  useGetControlTowerAccountEntitlements,
   useListControlTowerCustomers,
   useListControlTowerEntitlementHistory,
   useListControlTowerEntitlements,
@@ -56,6 +58,9 @@ export function EntitlementsPage({ canManage }: { canManage: boolean }) {
   const modules = useListControlTowerModules();
   const submodules = useListControlTowerSubmodules({});
   const plans = useListControlTowerPlans();
+  const effectiveAccess = useGetControlTowerAccountEntitlements(scopeType, scopeId, {
+    query: { enabled: !!scopeId },
+  });
   const grants = useListControlTowerEntitlements(
     { scopeType, scopeId },
     { query: { enabled: !!scopeId } },
@@ -104,6 +109,9 @@ export function EntitlementsPage({ canManage }: { canManage: boolean }) {
   const invalidateAccount = () => {
     void queryClient.invalidateQueries({
       queryKey: getListControlTowerEntitlementsQueryKey({ scopeType, scopeId }),
+    });
+    void queryClient.invalidateQueries({
+      queryKey: getGetControlTowerAccountEntitlementsQueryKey(scopeType, scopeId),
     });
     void queryClient.invalidateQueries({
       queryKey: getListControlTowerPartnersQueryKey(),
@@ -217,7 +225,10 @@ export function EntitlementsPage({ canManage }: { canManage: boolean }) {
           Grant, schedule, suspend, reactivate, or revoke product access with a
           reason and history. These decisions are enforced by the Control Tower
           API; product applications still need approved adapters before their
-          own APIs can enforce them.
+          own APIs can enforce them. Growgine AI remains the source of truth for
+          its existing subscriptions. No payment provider, pricing, tax
+          treatment, or billing authority has been selected, and payment
+          automation remains disabled.
         </p>
       </div>
       {notice && <p className="notice-success" role="status">{notice}</p>}
@@ -256,6 +267,43 @@ export function EntitlementsPage({ canManage }: { canManage: boolean }) {
         )}
         {loading && <p className="text-xs text-[#737b7e] mt-3">Loading accounts and catalogue…</p>}
         {accountFetchError && <p className="text-xs text-[#a85248] mt-3">Account or catalogue data could not be loaded.</p>}
+      </div>
+
+      <div className="panel p-5 md:p-6">
+        <div>
+          <p className="eyebrow">Account-wide access</p>
+          <h3 className="font-display text-xl mt-1">Effective products and modules</h3>
+        </div>
+        {!scopeId ? (
+          <p className="text-sm text-[#737b7e] mt-4">Select an account to resolve its current product and module access.</p>
+        ) : effectiveAccess.isLoading ? (
+          <p className="text-sm text-[#737b7e] mt-4">Resolving all product and module access…</p>
+        ) : effectiveAccess.isError ? (
+          <p className="text-sm text-[#a85248] mt-4">Effective account access could not be loaded.</p>
+        ) : (
+          <div className="mt-4 divide-y divide-[#ece8df]">
+            {effectiveAccess.data?.products.map((product: any) => (
+              <div key={product.productId} className="py-3 first:pt-0 last:pb-0">
+                <div className="flex items-center gap-3">
+                  <span className={`w-2 h-2 rounded-full ${product.allowed ? "bg-[#548b70]" : "bg-[#a85248]"}`} />
+                  <span className="font-semibold text-sm flex-1">{product.name}</span>
+                  <span className="pill">{product.allowed ? "Access enabled" : product.reason}</span>
+                </div>
+                {product.modules.length > 0 && (
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-3 ml-5">
+                    {product.modules.map((module: any) => (
+                      <div key={module.moduleId} className="flex items-center gap-2 text-xs text-[#737b7e]">
+                        <span className={`w-1.5 h-1.5 rounded-full ${module.allowed ? "bg-[#548b70]" : "bg-[#aab3af]"}`} />
+                        <span className="flex-1">{module.name}</span>
+                        <span className="text-[9px]">{module.allowed ? "Enabled" : module.reason}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(340px,.8fr)] gap-5 items-start">

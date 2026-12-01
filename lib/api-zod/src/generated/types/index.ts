@@ -6,6 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './controlTowerAccountEntitlements';
+export * from './controlTowerAccountEntitlementsAccountType';
+export * from './controlTowerAccountModuleAccess';
+export * from './controlTowerAccountProductAccess';
 export * from './controlTowerActivity';
 export * from './controlTowerCustomer';
 export * from './controlTowerCustomerInput';

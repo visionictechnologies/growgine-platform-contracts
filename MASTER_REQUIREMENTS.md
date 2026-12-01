@@ -12,7 +12,7 @@ This index preserves the source wording in those files and summarizes how it app
 
 ## Current product facts
 
-- **Growgine Control Tower:** Separate ecosystem control-plane application with its Phase 1 foundation and a partial Phase 3 entitlement control plane. The additive Phase 3 schema is applied to development after approval; authenticated end-to-end checks remain pending.
+- **Growgine Control Tower:** Separate ecosystem control-plane application with its Phase 1 foundation and a partial Phase 3 entitlement control plane in code. The versioned Phase 3 schema needs reconciliation with empty draft tables in the development database before another schema push.
 - **Growgine AI:** Existing product. The user designated its current subscription system as source of truth until a reviewed and approved change. Prior Phase 0 repository findings remain historical; the source repository could not be accessed during this Phase 3 implementation. Its product database, identity, and subscription behavior remain independently owned.
 - **Ashraya BuildOS:** Existing construction product with public source audited. Its product database, identity, and domain behavior remain independently owned. A source audit does not prove live service/API access.
 - **Growdine:** The user confirmed that its private GitHub repository is empty and the application has not been created. Restaurant/Pooja domains in the original directive are future scope, not current code or integration data.
@@ -32,6 +32,7 @@ This index preserves the source wording in those files and summarizes how it app
 10. Use incremental phases with appropriate contracts, tests, approvals, and rollback/recovery plans.
 11. Treat desired capacity (hundreds of partners, thousands of tenants, higher concurrency) as a target until measured load tests demonstrate it.
 12. Distinguish completed, partial, blocked, and not-started work using evidence; never infer completion from a screen, schema, repository size, or seed record.
+13. Keep Growgine AI's existing subscription authority unchanged until an approved source-of-truth and adapter decision exists. Do not automate payment or select a provider, price, tax treatment, or billing authority by assumption.
 
 ## Original phase sequence and extension overlay
 
@@ -39,6 +40,6 @@ The approved source roadmap remains Phase 0 audit; Phase 1 Control Tower; Phase 
 
 ## Current state and traceability
 
-Phase 0 source audit is documented. Phase 1 has a working development foundation but its signed-in acceptance flows remain unverified. Phase 3 has versioned plan/grant schemas, APIs, resolver, admin screens, and unit tests in code, but no schema migration or authenticated database end-to-end verification has occurred. No production release, live product API adapter/enforcement, cross-product identity federation, tenant provisioning, billing/commercial automation, AI orchestration, or scale validation is claimed.
+Phase 0 source audit is documented. Phase 1 has a working development foundation but its signed-in acceptance flows remain unverified. Phase 3 has versioned plan/grant schemas, APIs, resolver, admin screens, and unit tests in code; the versioned schema still needs reconciliation with the empty draft tables in development, and authenticated database end-to-end verification has not occurred. No production release, live product API adapter/enforcement, cross-product identity federation, tenant provisioning, billing/commercial automation, AI orchestration, or scale validation is claimed.
 
 Every extension section is tracked with phase mapping, status, test evidence, dependencies, and next action in [IMPLEMENTATION_TRACEABILITY.md](IMPLEMENTATION_TRACEABILITY.md).
