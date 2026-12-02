@@ -1,1 +1,2 @@
 - [Growdine build status](growdine-build-status.md) — Growdine is being built in Claude Code; its latest repository contents remain unverified from this workspace.
+- [Shared platform contract repo](platform-contract-repo.md) — The user chose a private GitHub repository as the canonical home for cross-product architecture rules.
