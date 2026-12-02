@@ -52,12 +52,12 @@ The Growgine Control Tower is a central console for cataloguing ecosystem produc
 
 ## Product
 
-The Phase 1 foundation manages products, modules, partner/customer records, roles, member access, invitations, dashboard counts, and audit history. Phase 3 plan/grant control-plane code is partially implemented, and its additive schema is applied to the development database after approval; authenticated end-to-end checks remain pending. Phase 2 Milestone #5 adds partner-scoped onboarding and recoverable provisioning; its additive schema was applied to the development database after explicit approval. Authenticated acceptance tests remain pending. Growgine AI and Ashraya BuildOS are registered based on prior repository audits. Growdine is a planned product only: its application has not been built, and no modules or integrations are registered for it.
+The Phase 1 foundation manages products, modules, partner/customer records, roles, member access, invitations, dashboard counts, and audit history. Phase 3 plan/grant control-plane code is partially implemented, and its additive schema is applied to the development database after approval; authenticated end-to-end checks remain pending. Phase 2 Milestone #5 adds partner-scoped onboarding and recoverable provisioning; its additive schema was applied to the development database after explicit approval. Authenticated acceptance tests remain pending. Growgine AI and Ashraya BuildOS are registered based on prior repository audits. The user reports Growdine is being developed in Claude Code; this workspace has not inspected its current repository, so its modules, APIs, integrations, and readiness are unverified.
 
 ## User preferences
 
-- Do not block Control Tower development on the empty, private Growdine repository.
-- Do not invent Growdine implementation details before its requirements and source code exist.
+- Keep Control Tower and product repositories as separate codebases; do not block Control Tower work if Growdine source is not connected here.
+- Do not invent Growdine implementation details before its current repository and source are inspected.
 
 ## Gotchas
 

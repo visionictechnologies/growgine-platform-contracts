@@ -15,7 +15,7 @@ This index preserves the source wording in those files and summarizes how it app
 - **Growgine Control Tower:** Separate ecosystem control-plane application with its Phase 1 foundation, partial Phase 3 entitlement control plane, and partner-scoped Phase 2 onboarding workflow in code. The Phase 2 and Phase 3 schemas are applied in development; authenticated end-to-end acceptance remains pending.
 - **Growgine AI:** Existing product. The user designated its current subscription system as source of truth until a reviewed and approved change. Prior Phase 0 repository findings remain historical; the source repository could not be accessed during this Phase 3 implementation. Its product database, identity, and subscription behavior remain independently owned.
 - **Ashraya BuildOS:** Existing construction product with public source audited. Its product database, identity, and domain behavior remain independently owned. A source audit does not prove live service/API access.
-- **Growdine:** The user confirmed that its private GitHub repository is empty and the application has not been created. Restaurant/Pooja domains in the original directive are future scope, not current code or integration data.
+- **Growdine:** The user reports active development in Claude Code. Its current private GitHub repository and implementation have not been inspected from this workspace, so modules, APIs, database, integrations, and readiness remain unverified. The restaurant/Pooja scope in the original directive remains the product target.
 - **Future operating systems:** GrowFinance, GrowHR, GrowStock, GrowEdu, GrowSpace, GrowRetail, and GrowJewel are future extensibility targets, not implemented products in this workspace.
 
 ## Non-negotiable requirements

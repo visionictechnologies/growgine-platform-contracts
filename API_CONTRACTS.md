@@ -48,7 +48,7 @@ Protected data routes require a verified signed-in identity and database-backed 
 
 ## Integration boundary
 
-No Growgine AI or Ashraya BuildOS live adapter is implemented. Effective entitlement resolution is currently an administrative Control Tower view, not product-side authorization. Their public source and API patterns were audited; no live endpoint, credential, webhook, or deployment was verified. Growdine has no app/API. Do not create adapters until owners approve API contracts, authentication, scopes, and test environments.
+No Growgine AI, Ashraya BuildOS, or Growdine live adapter is implemented. Effective entitlement resolution is currently an administrative Control Tower view, not product-side authorization. Growgine AI and Ashraya public source/API patterns were audited; no live endpoint, credential, webhook, or deployment was verified. The user reports Growdine development in Claude Code, but its source/API has not been inspected here. Do not create adapters until owners approve API contracts, authentication, scopes, and test environments.
 
 ## Contract quality gates
 

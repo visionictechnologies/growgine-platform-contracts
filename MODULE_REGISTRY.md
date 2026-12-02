@@ -8,7 +8,7 @@ This document distinguishes verified seed definitions from complete product capa
 | --- | --- | --- | --- |
 | Growgine AI | Registered | Public repository source audited | Existing CRM, growth, marketing, communications, automation and AI domains remain product-owned. No live Control Tower integration is claimed. |
 | Ashraya BuildOS | Registered | Public repository source audited | Existing construction, project, procurement, site, workforce and vendor/client workflows remain product-owned. No live Control Tower integration is claimed. |
-| Growdine | Planned | User confirmed its private repository is empty and the application is not built | No module definitions, APIs, integration, subscription behavior, or readiness are represented. |
+| Growdine | In development externally | User reports active development in Claude Code; repository contents are not accessible from this workspace yet | Do not infer module definitions, APIs, integration, subscription behavior, or readiness until the source is inspected. |
 
 The seed definitions are inserted through the Control Tower's initial authenticated seed path; this does not prove a live product connection.
 

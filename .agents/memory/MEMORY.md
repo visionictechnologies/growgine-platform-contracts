@@ -1,1 +1,1 @@
-- [Growdine build status](growdine-build-status.md) — Growdine has not been built; treat it as a planned product, not an existing integration.
+- [Growdine build status](growdine-build-status.md) — Growdine is being built in Claude Code; its latest repository contents remain unverified from this workspace.

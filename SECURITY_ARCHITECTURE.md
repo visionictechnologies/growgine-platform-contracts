@@ -2,7 +2,7 @@
 
 ## Security boundary
 
-The Control Tower is a separate control-plane application. Growgine AI and Ashraya BuildOS retain their own identity systems, business data, APIs, and permission authorities. Growdine has no implementation yet. No shared identity federation or product database access is implemented.
+The Control Tower is a separate control-plane application. Growgine AI, Ashraya BuildOS, and Growdine retain their own identity systems, business data, APIs, and permission authorities. The user reports Growdine is being developed in Claude Code, but that implementation has not been inspected here. No shared identity federation or product database access is implemented.
 
 ## Current Control Tower controls
 
